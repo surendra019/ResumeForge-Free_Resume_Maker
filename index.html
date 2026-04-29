@@ -1,0 +1,2394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ResumeForge Pro — Professional Resume Creator</title>
+<meta name="description" content="Create stunning professional resumes with multiple templates, fonts, colors, and export to PDF.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Source+Serif+4:wght@300;400;600&family=DM+Sans:wght@300;400;500;600&family=Lato:wght@300;400;700&family=Merriweather:wght@300;400;700&family=Montserrat:wght@300;400;600;700&family=Raleway:wght@300;400;600;700&family=Nunito:wght@300;400;600;700&family=Josefin+Sans:wght@300;400;600&family=Cormorant+Garamond:wght@300;400;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<style>
+  :root {
+    --primary: #1a1a2e;
+    --accent: #c9a84c;
+    --accent2: #4a90d9;
+    --surface: #ffffff;
+    --surface2: #f8f7f4;
+    --surface3: #f0ede6;
+    --border: rgba(0,0,0,0.1);
+    --text: #1a1a1a;
+    --text2: #555;
+    --text3: #888;
+    --sidebar-w: 320px;
+    --preview-w: calc(100% - 320px);
+    --radius: 12px;
+    --shadow: 0 2px 12px rgba(0,0,0,0.08);
+    --shadow-lg: 0 8px 32px rgba(0,0,0,0.12);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  
+  html, body {
+    height: 100%;
+    font-family: 'DM Sans', sans-serif;
+    background: #0f0e17;
+    color: var(--text);
+    overflow: hidden;
+  }
+
+  /* ===== APP LAYOUT ===== */
+  .app {
+    display: flex;
+    height: 100vh;
+    overflow: hidden;
+  }
+
+  /* ===== SIDEBAR ===== */
+  .sidebar {
+    width: var(--sidebar-w);
+    min-width: var(--sidebar-w);
+    background: #ffffff;
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .sidebar-header {
+    padding: 20px 20px 0;
+    background: var(--primary);
+    color: white;
+    flex-shrink: 0;
+  }
+
+  .logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+  }
+
+  .logo span { color: var(--accent); }
+
+  .logo-sub {
+    font-size: 11px;
+    opacity: 0.6;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-top: 2px;
+  }
+
+  .sidebar-tabs {
+    display: flex;
+    margin-top: 16px;
+    gap: 2px;
+  }
+
+  .stab {
+    flex: 1;
+    padding: 8px 4px;
+    text-align: center;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    cursor: pointer;
+    border: none;
+    background: rgba(255,255,255,0.1);
+    color: rgba(255,255,255,0.6);
+    border-radius: 8px 8px 0 0;
+    transition: all 0.2s;
+  }
+
+  .stab.active {
+    background: #f8f7f4;
+    color: var(--primary);
+  }
+
+  .sidebar-content {
+    flex: 1;
+    overflow-y: auto;
+    background: var(--surface2);
+    padding: 16px;
+  }
+
+  .sidebar-content::-webkit-scrollbar { width: 4px; }
+  .sidebar-content::-webkit-scrollbar-track { background: transparent; }
+  .sidebar-content::-webkit-scrollbar-thumb { background: #ddd; border-radius: 2px; }
+
+  /* ===== SECTIONS ===== */
+  .section {
+    background: white;
+    border-radius: var(--radius);
+    margin-bottom: 12px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+
+  .section-header {
+    padding: 12px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    font-weight: 500;
+    font-size: 13px;
+    color: var(--primary);
+    user-select: none;
+    background: white;
+  }
+
+  .section-header:hover { background: var(--surface2); }
+
+  .section-icon {
+    width: 24px;
+    height: 24px;
+    border-radius: 6px;
+    background: var(--primary);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    margin-right: 8px;
+    flex-shrink: 0;
+  }
+
+  .section-title { flex: 1; display: flex; align-items: center; }
+
+  .chevron {
+    font-size: 10px;
+    color: var(--text3);
+    transition: transform 0.2s;
+  }
+
+  .section.open .chevron { transform: rotate(180deg); }
+
+  .section-body {
+    padding: 12px 14px 14px;
+    border-top: 1px solid var(--border);
+    display: none;
+  }
+
+  .section.open .section-body { display: block; }
+
+  /* ===== FORM CONTROLS ===== */
+  .field {
+    margin-bottom: 10px;
+  }
+
+  .field label {
+    display: block;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--text2);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 4px;
+  }
+
+  .field input,
+  .field textarea,
+  .field select {
+    width: 100%;
+    padding: 8px 10px;
+    font-size: 13px;
+    font-family: 'DM Sans', sans-serif;
+    border: 1px solid #e0ddd8;
+    border-radius: 8px;
+    background: var(--surface);
+    color: var(--text);
+    transition: border-color 0.15s;
+    outline: none;
+    resize: vertical;
+  }
+
+  .field input:focus,
+  .field textarea:focus,
+  .field select:focus {
+    border-color: var(--accent2);
+  }
+
+  .field textarea { min-height: 72px; }
+
+  .row { display: flex; gap: 8px; }
+  .row .field { flex: 1; }
+
+  /* ===== REPEAT ITEMS ===== */
+  .repeat-item {
+    border: 1px solid #eee;
+    border-radius: 8px;
+    padding: 10px;
+    margin-bottom: 8px;
+    background: var(--surface2);
+    position: relative;
+  }
+
+  .item-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+    cursor: pointer;
+  }
+
+  .item-title {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--primary);
+  }
+
+  .btn-remove {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: #fee;
+    border: none;
+    cursor: pointer;
+    color: #c00;
+    font-size: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .btn-add {
+    width: 100%;
+    padding: 8px;
+    background: var(--surface2);
+    border: 1px dashed #ccc;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 12px;
+    color: var(--text3);
+    font-family: 'DM Sans', sans-serif;
+    transition: all 0.15s;
+    margin-top: 4px;
+  }
+
+  .btn-add:hover { border-color: var(--accent2); color: var(--accent2); background: #f0f7ff; }
+
+  /* ===== TABS ===== */
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  /* ===== TEMPLATE GRID ===== */
+  .template-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  .tpl-card {
+    border: 2px solid #e0ddd8;
+    border-radius: 10px;
+    padding: 8px;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: center;
+    background: white;
+  }
+
+  .tpl-card:hover { border-color: var(--accent2); transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+  .tpl-card.active { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(201,168,76,0.2); }
+
+  .tpl-thumb {
+    width: 100%;
+    aspect-ratio: 3/4;
+    border-radius: 6px;
+    margin-bottom: 6px;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .tpl-name { font-size: 11px; font-weight: 600; color: var(--primary); }
+  .tpl-desc { font-size: 10px; color: var(--text3); }
+
+  /* ===== COLOR SWATCHES ===== */
+  .color-row {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 8px;
+  }
+
+  .swatch {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    cursor: pointer;
+    border: 2px solid transparent;
+    transition: all 0.15s;
+    flex-shrink: 0;
+  }
+
+  .swatch:hover { transform: scale(1.15); }
+  .swatch.active { border-color: #333; box-shadow: 0 0 0 2px white, 0 0 0 4px #333; }
+
+  /* ===== FONT PICKER ===== */
+  .font-option {
+    padding: 8px 10px;
+    border: 1px solid #e0ddd8;
+    border-radius: 8px;
+    cursor: pointer;
+    margin-bottom: 4px;
+    transition: all 0.15s;
+    font-size: 13px;
+    background: white;
+  }
+
+  .font-option:hover { border-color: var(--accent2); background: #f0f7ff; }
+  .font-option.active { border-color: var(--accent); background: #fffbf0; font-weight: 500; }
+
+  .font-label { font-size: 10px; color: var(--text3); display: block; }
+
+  /* ===== SIZE SLIDER ===== */
+  .slider-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .slider-row input[type=range] {
+    flex: 1;
+    height: 4px;
+    accent-color: var(--accent);
+  }
+
+  .slider-val {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--primary);
+    min-width: 30px;
+    text-align: right;
+  }
+
+  /* ===== PREVIEW AREA ===== */
+  .preview-area {
+    flex: 1;
+    background: #1a1929;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .preview-toolbar {
+    padding: 12px 20px;
+    background: #16152a;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+  }
+
+  .preview-label {
+    font-size: 12px;
+    color: rgba(255,255,255,0.5);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .toolbar-actions { display: flex; gap: 8px; }
+
+  .btn {
+    padding: 8px 18px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 500;
+    font-family: 'DM Sans', sans-serif;
+    cursor: pointer;
+    border: none;
+    transition: all 0.15s;
+  }
+
+  .btn-ghost {
+    background: rgba(255,255,255,0.08);
+    color: rgba(255,255,255,0.7);
+    border: 1px solid rgba(255,255,255,0.15);
+  }
+
+  .btn-ghost:hover { background: rgba(255,255,255,0.15); }
+
+  .btn-primary {
+    background: var(--accent);
+    color: #1a1a2e;
+    font-weight: 600;
+  }
+
+  .btn-primary:hover { background: #d4b35a; transform: translateY(-1px); box-shadow: 0 4px 12px rgba(201,168,76,0.4); }
+
+  .btn-success {
+    background: #22c55e;
+    color: white;
+    font-weight: 600;
+  }
+
+  .btn-success:hover { background: #16a34a; }
+
+  .preview-scroll {
+    flex: 1;
+    overflow-y: auto;
+    padding: 32px;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+  }
+
+  .preview-scroll::-webkit-scrollbar { width: 6px; }
+  .preview-scroll::-webkit-scrollbar-track { background: transparent; }
+  .preview-scroll::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.15); border-radius: 3px; }
+
+  /* ===== RESUME PAPER ===== */
+  #resume-paper {
+    width: 794px;
+    min-height: 1123px;
+    background: white;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+    position: relative;
+    flex-shrink: 0;
+  }
+
+  /* ========================================
+     TEMPLATE STYLES
+  ======================================== */
+
+  /* --- T1: CLASSIC --- */
+  .tpl-classic {
+    font-family: var(--resume-font, 'Source Serif 4'), serif;
+    padding: 56px 60px;
+    font-size: var(--resume-size, 11px);
+    color: var(--resume-text, #222);
+  }
+
+  .tpl-classic .r-header {
+    text-align: center;
+    border-bottom: 2px solid var(--resume-color, #1a1a2e);
+    padding-bottom: 20px;
+    margin-bottom: 20px;
+  }
+
+  .tpl-classic .r-name {
+    font-size: calc(var(--resume-size, 11px) * 2.6);
+    font-weight: 700;
+    color: var(--resume-color, #1a1a2e);
+    letter-spacing: 1px;
+    line-height: 1.1;
+  }
+
+  .tpl-classic .r-title {
+    font-size: calc(var(--resume-size, 11px) * 1.2);
+    color: #666;
+    margin-top: 4px;
+    font-style: italic;
+  }
+
+  .tpl-classic .r-contact {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 6px 16px;
+    margin-top: 10px;
+    font-size: calc(var(--resume-size, 11px) * 0.95);
+    color: #555;
+  }
+
+  .tpl-classic .r-section-title {
+    font-size: calc(var(--resume-size, 11px) * 1.1);
+    font-weight: 700;
+    color: var(--resume-color, #1a1a2e);
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    border-bottom: 1px solid var(--resume-color, #1a1a2e);
+    padding-bottom: 4px;
+    margin: 18px 0 10px;
+  }
+
+  .tpl-classic .r-item { margin-bottom: 12px; }
+  
+  .tpl-classic .r-item-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+  }
+
+  .tpl-classic .r-item-title { font-weight: 700; }
+  .tpl-classic .r-item-sub { font-style: italic; color: #555; font-size: 0.95em; }
+  .tpl-classic .r-item-date { color: #666; font-size: 0.9em; white-space: nowrap; margin-left: 10px; }
+  .tpl-classic .r-item-desc { margin-top: 4px; color: #444; line-height: 1.6; }
+  .tpl-classic .r-item-desc li { margin-left: 16px; margin-bottom: 2px; }
+
+  .tpl-classic .r-skills-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .tpl-classic .r-skill-tag {
+    background: var(--resume-color-light, #e8eaf6);
+    color: var(--resume-color, #1a1a2e);
+    padding: 3px 10px;
+    border-radius: 3px;
+    font-size: 0.9em;
+  }
+
+  /* --- T2: MODERN (Two-column) --- */
+  .tpl-modern {
+    font-family: var(--resume-font, 'DM Sans'), sans-serif;
+    display: flex;
+    font-size: var(--resume-size, 11px);
+    min-height: 1123px;
+    color: var(--resume-text, #222);
+  }
+
+  .tpl-modern .r-sidebar {
+    width: 200px;
+    min-width: 200px;
+    background: var(--resume-color, #1a1a2e);
+    color: white;
+    padding: 40px 22px;
+  }
+
+  .tpl-modern .r-main {
+    flex: 1;
+    padding: 40px 36px;
+  }
+
+  .tpl-modern .r-avatar {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.2);
+    margin: 0 auto 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 32px;
+    font-weight: 700;
+  }
+
+  .tpl-modern .r-name {
+    font-size: calc(var(--resume-size, 11px) * 2.8);
+    font-weight: 700;
+    color: var(--resume-color, #1a1a2e);
+    line-height: 1.1;
+  }
+
+  .tpl-modern .r-title {
+    font-size: calc(var(--resume-size, 11px) * 1.15);
+    color: var(--resume-color, #1a1a2e);
+    opacity: 0.75;
+    margin-top: 4px;
+    font-weight: 400;
+  }
+
+  .tpl-modern .r-sidebar-section {
+    margin-top: 24px;
+    border-top: 1px solid rgba(255,255,255,0.15);
+    padding-top: 16px;
+  }
+
+  .tpl-modern .r-sidebar-title {
+    font-size: calc(var(--resume-size, 11px) * 0.9);
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.5);
+    margin-bottom: 8px;
+  }
+
+  .tpl-modern .r-contact-item {
+    font-size: calc(var(--resume-size, 11px) * 0.9);
+    color: rgba(255,255,255,0.85);
+    margin-bottom: 5px;
+    word-break: break-all;
+  }
+
+  .tpl-modern .r-section-title {
+    font-size: calc(var(--resume-size, 11px) * 1.1);
+    font-weight: 700;
+    color: var(--resume-color, #1a1a2e);
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    margin: 20px 0 10px;
+    padding-bottom: 4px;
+    border-bottom: 2px solid var(--resume-color, #1a1a2e);
+  }
+
+  .tpl-modern .r-item { margin-bottom: 14px; }
+  .tpl-modern .r-item-top { display: flex; justify-content: space-between; align-items: flex-start; }
+  .tpl-modern .r-item-title { font-weight: 700; }
+  .tpl-modern .r-item-sub { color: var(--resume-color, #1a1a2e); font-size: 0.95em; font-weight: 500; }
+  .tpl-modern .r-item-date { font-size: 0.88em; color: #888; white-space: nowrap; margin-left: 10px; }
+  .tpl-modern .r-item-desc { margin-top: 4px; color: #555; line-height: 1.6; }
+  .tpl-modern .r-item-desc li { margin-left: 16px; margin-bottom: 2px; }
+
+  .tpl-modern .r-skill-tag {
+    display: inline-block;
+    background: var(--resume-color-light, #e8eaf6);
+    color: var(--resume-color, #1a1a2e);
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 0.9em;
+    margin: 2px;
+  }
+
+  /* --- T3: EXECUTIVE --- */
+  .tpl-executive {
+    font-family: var(--resume-font, 'Cormorant Garamond'), serif;
+    padding: 60px;
+    font-size: var(--resume-size, 12px);
+    color: var(--resume-text, #1a1a1a);
+  }
+
+  .tpl-executive .r-header {
+    margin-bottom: 28px;
+  }
+
+  .tpl-executive .r-header-top {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    border-bottom: 3px double var(--resume-color, #8b6914);
+    padding-bottom: 16px;
+  }
+
+  .tpl-executive .r-name {
+    font-size: calc(var(--resume-size, 12px) * 2.8);
+    font-weight: 700;
+    color: var(--resume-color, #8b6914);
+    letter-spacing: -0.5px;
+    line-height: 1;
+  }
+
+  .tpl-executive .r-title {
+    font-size: calc(var(--resume-size, 12px) * 1.2);
+    font-style: italic;
+    color: #666;
+    margin-top: 4px;
+  }
+
+  .tpl-executive .r-contact {
+    text-align: right;
+    font-size: calc(var(--resume-size, 12px) * 0.9);
+    color: #555;
+    line-height: 1.8;
+  }
+
+  .tpl-executive .r-section-title {
+    font-size: calc(var(--resume-size, 12px) * 1.05);
+    font-weight: 600;
+    color: var(--resume-color, #8b6914);
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    margin: 20px 0 8px;
+  }
+
+  .tpl-executive .r-divider {
+    height: 1px;
+    background: linear-gradient(to right, var(--resume-color, #8b6914), transparent);
+    margin-bottom: 12px;
+  }
+
+  .tpl-executive .r-item { margin-bottom: 14px; }
+  .tpl-executive .r-item-top { display: flex; justify-content: space-between; }
+  .tpl-executive .r-item-title { font-weight: 600; font-size: 1.05em; }
+  .tpl-executive .r-item-sub { font-style: italic; color: #666; }
+  .tpl-executive .r-item-date { color: var(--resume-color, #8b6914); font-size: 0.9em; }
+  .tpl-executive .r-item-desc { margin-top: 4px; color: #444; line-height: 1.7; }
+  .tpl-executive .r-item-desc li { margin-left: 16px; margin-bottom: 2px; }
+
+  .tpl-executive .r-skills-grid { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tpl-executive .r-skill-tag {
+    border: 1px solid var(--resume-color, #8b6914);
+    color: var(--resume-color, #8b6914);
+    padding: 2px 10px;
+    font-size: 0.9em;
+    border-radius: 2px;
+  }
+
+  /* --- T4: MINIMALIST --- */
+  .tpl-minimal {
+    font-family: var(--resume-font, 'Montserrat'), sans-serif;
+    padding: 60px 70px;
+    font-size: var(--resume-size, 10.5px);
+    color: var(--resume-text, #333);
+  }
+
+  .tpl-minimal .r-name {
+    font-size: calc(var(--resume-size, 10.5px) * 3.2);
+    font-weight: 300;
+    letter-spacing: -1px;
+    color: #111;
+    line-height: 1;
+  }
+
+  .tpl-minimal .r-name strong { font-weight: 700; }
+
+  .tpl-minimal .r-title {
+    font-size: calc(var(--resume-size, 10.5px) * 1.1);
+    font-weight: 300;
+    color: var(--resume-color, #666);
+    margin-top: 4px;
+    letter-spacing: 1px;
+  }
+
+  .tpl-minimal .r-contact {
+    display: flex;
+    gap: 16px;
+    margin-top: 12px;
+    flex-wrap: wrap;
+    font-size: calc(var(--resume-size, 10.5px) * 0.9);
+    color: #777;
+  }
+
+  .tpl-minimal .r-divider {
+    height: 1px;
+    background: #e0e0e0;
+    margin: 20px 0;
+  }
+
+  .tpl-minimal .r-section-title {
+    font-size: calc(var(--resume-size, 10.5px) * 0.85);
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--resume-color, #999);
+    margin-bottom: 12px;
+  }
+
+  .tpl-minimal .r-body { display: flex; gap: 40px; }
+  .tpl-minimal .r-left { width: 200px; flex-shrink: 0; }
+  .tpl-minimal .r-right { flex: 1; }
+
+  .tpl-minimal .r-item { margin-bottom: 16px; }
+  .tpl-minimal .r-item-title { font-weight: 600; font-size: 1.05em; }
+  .tpl-minimal .r-item-sub { color: #888; font-size: 0.9em; margin-top: 1px; }
+  .tpl-minimal .r-item-date { color: #bbb; font-size: 0.85em; margin-top: 2px; }
+  .tpl-minimal .r-item-desc { margin-top: 6px; color: #555; line-height: 1.65; }
+  .tpl-minimal .r-item-desc li { margin-left: 14px; margin-bottom: 2px; }
+  .tpl-minimal .r-skill-tag {
+    display: inline-block;
+    color: #555;
+    font-size: 0.9em;
+    margin-bottom: 3px;
+  }
+  .tpl-minimal .r-skill-tag::before { content: '— '; color: var(--resume-color, #999); }
+
+  /* --- T5: CREATIVE --- */
+  .tpl-creative {
+    font-family: var(--resume-font, 'Raleway'), sans-serif;
+    font-size: var(--resume-size, 11px);
+    color: var(--resume-text, #333);
+    position: relative;
+    min-height: 1123px;
+  }
+
+  .tpl-creative .r-top-bar {
+    background: var(--resume-color, #2c3e6e);
+    color: white;
+    padding: 40px 50px 30px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .tpl-creative .r-top-bar::before {
+    content: '';
+    position: absolute;
+    right: -40px;
+    bottom: -40px;
+    width: 180px;
+    height: 180px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.06);
+  }
+
+  .tpl-creative .r-top-bar::after {
+    content: '';
+    position: absolute;
+    right: 60px;
+    top: -30px;
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.05);
+  }
+
+  .tpl-creative .r-name {
+    font-size: calc(var(--resume-size, 11px) * 3);
+    font-weight: 700;
+    letter-spacing: -1px;
+    line-height: 1;
+  }
+
+  .tpl-creative .r-title {
+    font-size: calc(var(--resume-size, 11px) * 1.2);
+    font-weight: 300;
+    opacity: 0.8;
+    margin-top: 6px;
+    letter-spacing: 1px;
+  }
+
+  .tpl-creative .r-contact-bar {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+    margin-top: 16px;
+    font-size: calc(var(--resume-size, 11px) * 0.9);
+    opacity: 0.85;
+  }
+
+  .tpl-creative .r-body { display: flex; padding: 30px 0 0; }
+  .tpl-creative .r-main { flex: 1; padding: 0 30px 40px 40px; }
+  .tpl-creative .r-aside { width: 190px; padding: 0 30px 40px 10px; }
+
+  .tpl-creative .r-section-title {
+    font-size: calc(var(--resume-size, 11px) * 1.05);
+    font-weight: 700;
+    color: var(--resume-color, #2c3e6e);
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 10px;
+  }
+
+  .tpl-creative .r-section-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--resume-color, #2c3e6e);
+    opacity: 0.2;
+  }
+
+  .tpl-creative .r-item { margin-bottom: 14px; }
+  .tpl-creative .r-item-top { display: flex; justify-content: space-between; }
+  .tpl-creative .r-item-title { font-weight: 700; }
+  .tpl-creative .r-item-sub { color: var(--resume-color, #2c3e6e); font-size: 0.9em; font-weight: 600; }
+  .tpl-creative .r-item-date {
+    font-size: 0.85em;
+    color: white;
+    background: var(--resume-color, #2c3e6e);
+    padding: 1px 8px;
+    border-radius: 20px;
+    white-space: nowrap;
+  }
+
+  .tpl-creative .r-item-desc { margin-top: 5px; color: #555; line-height: 1.6; }
+  .tpl-creative .r-item-desc li { margin-left: 16px; margin-bottom: 2px; }
+
+  .tpl-creative .r-aside-section { margin-bottom: 20px; }
+  .tpl-creative .r-aside-title {
+    font-size: calc(var(--resume-size, 11px) * 0.9);
+    font-weight: 700;
+    color: var(--resume-color, #2c3e6e);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+    padding-bottom: 4px;
+    border-bottom: 1px solid rgba(0,0,0,0.1);
+  }
+
+  .tpl-creative .r-contact-item { font-size: 0.9em; color: #555; margin-bottom: 5px; }
+
+  .tpl-creative .r-skill-bar { margin-bottom: 7px; }
+  .tpl-creative .r-skill-name { font-size: 0.9em; color: #555; margin-bottom: 3px; }
+  .tpl-creative .r-skill-track { height: 4px; background: #eee; border-radius: 2px; }
+  .tpl-creative .r-skill-fill { height: 100%; border-radius: 2px; background: var(--resume-color, #2c3e6e); }
+
+  .tpl-creative .r-skill-tag {
+    display: inline-block;
+    background: var(--resume-color-light, #eef1f9);
+    color: var(--resume-color, #2c3e6e);
+    padding: 3px 8px;
+    border-radius: 4px;
+    font-size: 0.85em;
+    margin: 2px;
+  }
+
+  /* --- T6: COMPACT --- */
+  .tpl-compact {
+    font-family: var(--resume-font, 'Lato'), sans-serif;
+    font-size: var(--resume-size, 10.5px);
+    color: var(--resume-text, #333);
+    display: flex;
+    min-height: 1123px;
+  }
+
+  .tpl-compact .r-left {
+    width: 190px;
+    min-width: 190px;
+    background: #f5f4f0;
+    padding: 36px 20px;
+    border-right: 3px solid var(--resume-color, #2d6a4f);
+  }
+
+  .tpl-compact .r-right { flex: 1; padding: 36px 32px; }
+
+  .tpl-compact .r-name {
+    font-size: calc(var(--resume-size, 10.5px) * 2.2);
+    font-weight: 700;
+    color: var(--resume-color, #2d6a4f);
+    line-height: 1.2;
+    word-break: break-word;
+  }
+
+  .tpl-compact .r-title {
+    font-size: calc(var(--resume-size, 10.5px) * 0.95);
+    color: #666;
+    margin-top: 4px;
+    line-height: 1.4;
+  }
+
+  .tpl-compact .r-left-section { margin-top: 20px; }
+
+  .tpl-compact .r-left-title {
+    font-size: calc(var(--resume-size, 10.5px) * 0.85);
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--resume-color, #2d6a4f);
+    margin-bottom: 6px;
+  }
+
+  .tpl-compact .r-contact-item { font-size: 0.9em; color: #555; margin-bottom: 4px; }
+
+  .tpl-compact .r-section-title {
+    font-size: calc(var(--resume-size, 10.5px) * 1.0);
+    font-weight: 700;
+    color: var(--resume-color, #2d6a4f);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin: 18px 0 8px;
+    padding-left: 8px;
+    border-left: 3px solid var(--resume-color, #2d6a4f);
+  }
+
+  .tpl-compact .r-item { margin-bottom: 12px; }
+  .tpl-compact .r-item-top { display: flex; justify-content: space-between; flex-wrap: wrap; }
+  .tpl-compact .r-item-title { font-weight: 700; }
+  .tpl-compact .r-item-sub { color: #888; font-size: 0.9em; }
+  .tpl-compact .r-item-date { font-size: 0.85em; color: #aaa; }
+  .tpl-compact .r-item-desc { margin-top: 3px; color: #555; line-height: 1.55; }
+  .tpl-compact .r-item-desc li { margin-left: 14px; margin-bottom: 1px; }
+
+  .tpl-compact .r-skill-tag {
+    display: inline-block;
+    background: var(--resume-color-light, #e8f5ee);
+    color: var(--resume-color, #2d6a4f);
+    padding: 2px 8px;
+    border-radius: 3px;
+    font-size: 0.88em;
+    margin: 2px;
+  }
+
+  /* --- T7: ACADEMIC --- */
+  .tpl-academic {
+    font-family: var(--resume-font, 'Merriweather'), serif;
+    font-size: var(--resume-size, 10.5px);
+    color: var(--resume-text, #333);
+    padding: 52px 60px;
+  }
+
+  .tpl-academic .r-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 30px;
+    margin-bottom: 24px;
+    padding-bottom: 20px;
+    border-bottom: 2px solid var(--resume-color, #7b3f00);
+  }
+
+  .tpl-academic .r-header-main { flex: 1; }
+
+  .tpl-academic .r-name {
+    font-size: calc(var(--resume-size, 10.5px) * 2.6);
+    font-weight: 700;
+    color: var(--resume-color, #7b3f00);
+    line-height: 1.1;
+  }
+
+  .tpl-academic .r-title {
+    font-size: calc(var(--resume-size, 10.5px) * 1.05);
+    font-style: italic;
+    color: #666;
+    margin-top: 4px;
+  }
+
+  .tpl-academic .r-contact {
+    text-align: right;
+    font-size: calc(var(--resume-size, 10.5px) * 0.9);
+    color: #555;
+    line-height: 2;
+  }
+
+  .tpl-academic .r-section-title {
+    font-size: calc(var(--resume-size, 10.5px) * 1.05);
+    font-weight: 700;
+    color: var(--resume-color, #7b3f00);
+    margin: 18px 0 8px;
+    padding-bottom: 3px;
+    border-bottom: 1px solid #ddd;
+  }
+
+  .tpl-academic .r-item { margin-bottom: 12px; display: flex; gap: 16px; }
+  .tpl-academic .r-item-year { width: 70px; flex-shrink: 0; color: var(--resume-color, #7b3f00); font-weight: 700; font-size: 0.9em; padding-top: 1px; }
+  .tpl-academic .r-item-body { flex: 1; }
+  .tpl-academic .r-item-title { font-weight: 700; }
+  .tpl-academic .r-item-sub { font-style: italic; color: #666; font-size: 0.95em; }
+  .tpl-academic .r-item-desc { margin-top: 4px; color: #444; line-height: 1.65; }
+  .tpl-academic .r-item-desc li { margin-left: 16px; margin-bottom: 2px; }
+  .tpl-academic .r-skill-tag { display: inline; color: #555; }
+  .tpl-academic .r-skill-tag::after { content: ' · '; color: var(--resume-color, #7b3f00); }
+  .tpl-academic .r-skill-tag:last-child::after { content: ''; }
+
+  /* --- T8: GRADIENT --- */
+  .tpl-gradient {
+    font-family: var(--resume-font, 'Nunito'), sans-serif;
+    font-size: var(--resume-size, 11px);
+    color: var(--resume-text, #333);
+    display: flex;
+    min-height: 1123px;
+  }
+
+  .tpl-gradient .r-sidebar {
+    width: 220px;
+    min-width: 220px;
+    background: linear-gradient(160deg, var(--resume-color, #6c3483), var(--resume-color2, #1a5276));
+    color: white;
+    padding: 44px 24px;
+  }
+
+  .tpl-gradient .r-main { flex: 1; padding: 44px 36px; }
+
+  .tpl-gradient .r-initials {
+    width: 90px;
+    height: 90px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.2);
+    border: 3px solid rgba(255,255,255,0.4);
+    margin: 0 auto 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 30px;
+    font-weight: 700;
+  }
+
+  .tpl-gradient .r-sidebar-name {
+    font-size: calc(var(--resume-size, 11px) * 1.4);
+    font-weight: 700;
+    text-align: center;
+    line-height: 1.2;
+  }
+
+  .tpl-gradient .r-sidebar-title {
+    font-size: calc(var(--resume-size, 11px) * 0.9);
+    text-align: center;
+    opacity: 0.75;
+    margin-top: 4px;
+  }
+
+  .tpl-gradient .r-sidebar-section { margin-top: 22px; }
+
+  .tpl-gradient .r-sidebar-heading {
+    font-size: calc(var(--resume-size, 11px) * 0.8);
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    opacity: 0.6;
+    margin-bottom: 8px;
+    padding-bottom: 4px;
+    border-bottom: 1px solid rgba(255,255,255,0.2);
+  }
+
+  .tpl-gradient .r-contact-item { font-size: 0.88em; opacity: 0.85; margin-bottom: 5px; }
+
+  .tpl-gradient .r-skill-item { margin-bottom: 8px; }
+  .tpl-gradient .r-skill-name { font-size: 0.88em; opacity: 0.9; margin-bottom: 3px; }
+  .tpl-gradient .r-skill-bar { height: 5px; background: rgba(255,255,255,0.2); border-radius: 3px; }
+  .tpl-gradient .r-skill-fill { height: 100%; border-radius: 3px; background: rgba(255,255,255,0.8); }
+
+  .tpl-gradient .r-name {
+    font-size: calc(var(--resume-size, 11px) * 2.6);
+    font-weight: 700;
+    color: var(--resume-color, #6c3483);
+    line-height: 1.1;
+  }
+
+  .tpl-gradient .r-title {
+    font-size: calc(var(--resume-size, 11px) * 1.1);
+    color: #888;
+    margin-top: 4px;
+    font-weight: 300;
+  }
+
+  .tpl-gradient .r-section-title {
+    font-size: calc(var(--resume-size, 11px) * 1.0);
+    font-weight: 700;
+    color: var(--resume-color, #6c3483);
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    margin: 20px 0 10px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .tpl-gradient .r-section-title::after { content: ''; flex: 1; height: 2px; background: var(--resume-color-light, #f0e6f6); }
+
+  .tpl-gradient .r-item { margin-bottom: 14px; }
+  .tpl-gradient .r-item-top { display: flex; justify-content: space-between; align-items: center; }
+  .tpl-gradient .r-item-title { font-weight: 700; }
+  .tpl-gradient .r-item-sub { color: var(--resume-color, #6c3483); font-weight: 600; font-size: 0.9em; }
+  .tpl-gradient .r-item-date { font-size: 0.85em; color: #aaa; }
+  .tpl-gradient .r-item-desc { margin-top: 4px; color: #555; line-height: 1.6; }
+  .tpl-gradient .r-item-desc li { margin-left: 16px; margin-bottom: 2px; }
+  .tpl-gradient .r-skill-tag {
+    display: inline-block;
+    background: var(--resume-color-light, #f0e6f6);
+    color: var(--resume-color, #6c3483);
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 0.88em;
+    margin: 2px;
+  }
+
+  /* ===== TOAST ===== */
+  .toast {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background: #22c55e;
+    color: white;
+    padding: 12px 20px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 500;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+    z-index: 9999;
+    opacity: 0;
+    transform: translateY(10px);
+    transition: all 0.3s;
+  }
+
+  .toast.show { opacity: 1; transform: translateY(0); }
+
+  /* ===== PROGRESS BAR ===== */
+  .progress-bar {
+    height: 3px;
+    background: #e0ddd8;
+    border-radius: 2px;
+    margin-bottom: 16px;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 2px;
+    transition: width 0.4s;
+  }
+
+  /* ===== ATS SCORE ===== */
+  .ats-card {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px 14px;
+    margin-bottom: 12px;
+  }
+
+  .ats-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+  .ats-title { font-size: 12px; font-weight: 600; color: var(--primary); }
+
+  .ats-score {
+    font-size: 22px;
+    font-weight: 700;
+    color: #22c55e;
+  }
+
+  .ats-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    color: var(--text2);
+    margin-bottom: 4px;
+  }
+
+  .ats-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  /* ===== THUMBNAIL STYLES ===== */
+  .thumb-classic { background: white; }
+  .thumb-classic .th-header { height: 35%; background: white; border-bottom: 3px solid #333; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .thumb-classic .th-line { height: 3px; border-radius: 1px; background: #333; margin: 2px auto; }
+  .thumb-classic .th-body { padding: 4px; }
+  .thumb-classic .th-sec { height: 2px; background: #333; margin: 4px 0 3px; width: 40%; }
+  .thumb-classic .th-row { height: 2px; background: #ddd; margin: 2px 0; border-radius: 1px; }
+
+  .thumb-modern { background: white; display: flex; }
+  .thumb-modern .th-side { width: 35%; background: #1a1a2e; height: 100%; }
+  .thumb-modern .th-main { flex: 1; padding: 4px; }
+  .thumb-modern .th-name { height: 3px; background: #1a1a2e; margin: 3px 0; border-radius: 1px; width: 80%; }
+  .thumb-modern .th-sec { height: 1.5px; background: #1a1a2e; margin: 5px 0 3px; width: 50%; }
+  .thumb-modern .th-row { height: 1.5px; background: #ddd; margin: 2px 0; border-radius: 1px; }
+
+  .thumb-executive { background: white; padding: 4px 6px; }
+  .thumb-executive .th-top { border-bottom: 2px double #8b6914; padding-bottom: 3px; margin-bottom: 3px; display: flex; justify-content: space-between; }
+  .thumb-executive .th-name { height: 4px; background: #8b6914; width: 50%; border-radius: 1px; }
+  .thumb-executive .th-contact { width: 25%; display: flex; flex-direction: column; gap: 1px; align-items: flex-end; }
+  .thumb-executive .th-cl { height: 1.5px; background: #ccc; border-radius: 1px; width: 100%; }
+  .thumb-executive .th-sec { height: 1.5px; background: #8b6914; margin: 4px 0 2px; width: 40%; }
+  .thumb-executive .th-row { height: 1.5px; background: #ddd; margin: 2px 0; border-radius: 1px; }
+
+  .thumb-minimal { background: white; padding: 5px; }
+  .thumb-minimal .th-name { font-family: 'Montserrat', sans-serif; font-size: 7px; font-weight: 300; color: #111; letter-spacing: -0.5px; }
+  .thumb-minimal .th-sub { font-size: 4px; color: #bbb; margin: 1px 0 3px; letter-spacing: 1px; }
+  .thumb-minimal .th-div { height: 0.5px; background: #e0e0e0; margin: 2px 0; }
+  .thumb-minimal .th-body { display: flex; gap: 4px; margin-top: 2px; }
+  .thumb-minimal .th-left { width: 35%; }
+  .thumb-minimal .th-right { flex: 1; }
+  .thumb-minimal .th-sec { height: 1.5px; background: #bbb; margin: 3px 0 2px; width: 60%; }
+  .thumb-minimal .th-row { height: 1.5px; background: #eee; margin: 1.5px 0; border-radius: 0.5px; }
+
+  .thumb-creative { background: white; }
+  .thumb-creative .th-top { background: #2c3e6e; padding: 4px 5px; }
+  .thumb-creative .th-name { height: 4px; background: rgba(255,255,255,0.9); width: 60%; border-radius: 1px; }
+  .thumb-creative .th-tsub { height: 2px; background: rgba(255,255,255,0.4); width: 40%; border-radius: 1px; margin-top: 2px; }
+  .thumb-creative .th-body { display: flex; padding: 3px; gap: 3px; }
+  .thumb-creative .th-main { flex: 1; }
+  .thumb-creative .th-aside { width: 30%; }
+  .thumb-creative .th-sec { height: 1.5px; background: #2c3e6e; margin: 3px 0 2px; width: 70%; }
+  .thumb-creative .th-row { height: 1.5px; background: #ddd; margin: 2px 0; border-radius: 0.5px; }
+
+  .thumb-compact { background: white; display: flex; }
+  .thumb-compact .th-left { width: 32%; background: #f5f4f0; border-right: 2px solid #2d6a4f; padding: 3px; }
+  .thumb-compact .th-right { flex: 1; padding: 3px; }
+  .thumb-compact .th-name { height: 3px; background: #2d6a4f; width: 90%; border-radius: 1px; margin-bottom: 2px; }
+  .thumb-compact .th-sec { height: 1.5px; background: #2d6a4f; margin: 4px 0 2px; width: 60%; border-left: 1.5px solid #2d6a4f; padding-left: 2px; }
+  .thumb-compact .th-row { height: 1.5px; background: #ddd; margin: 2px 0; border-radius: 0.5px; }
+
+  .thumb-academic { background: white; padding: 4px 6px; }
+  .thumb-academic .th-header { display: flex; gap: 4px; padding-bottom: 3px; border-bottom: 1.5px solid #7b3f00; margin-bottom: 2px; }
+  .thumb-academic .th-left { flex: 1; }
+  .thumb-academic .th-name { height: 4px; background: #7b3f00; width: 80%; border-radius: 1px; margin-bottom: 2px; }
+  .thumb-academic .th-sub { height: 2px; background: #ccc; width: 60%; border-radius: 1px; }
+  .thumb-academic .th-right { width: 25%; display: flex; flex-direction: column; gap: 1px; align-items: flex-end; }
+  .thumb-academic .th-cl { height: 1.5px; background: #ddd; width: 100%; border-radius: 0.5px; }
+  .thumb-academic .th-row-wrap { display: flex; gap: 3px; margin-bottom: 3px; }
+  .thumb-academic .th-year { width: 10px; height: 2px; background: #7b3f00; border-radius: 0.5px; flex-shrink: 0; margin-top: 1px; }
+  .thumb-academic .th-content { flex: 1; }
+  .thumb-academic .th-row { height: 1.5px; background: #ddd; margin: 1.5px 0; border-radius: 0.5px; }
+
+  .thumb-gradient { background: white; display: flex; }
+  .thumb-gradient .th-side { width: 38%; background: linear-gradient(160deg, #6c3483, #1a5276); padding: 4px; }
+  .thumb-gradient .th-main { flex: 1; padding: 4px; }
+  .thumb-gradient .th-circle { width: 16px; height: 16px; border-radius: 50%; background: rgba(255,255,255,0.3); border: 1px solid rgba(255,255,255,0.5); margin: 0 auto 3px; }
+  .thumb-gradient .th-sw { height: 2px; background: rgba(255,255,255,0.7); border-radius: 1px; margin: 2px auto; }
+  .thumb-gradient .th-slim { width: 60%; }
+  .thumb-gradient .th-name { height: 3px; background: #6c3483; width: 80%; border-radius: 1px; margin-bottom: 2px; }
+  .thumb-gradient .th-sec { height: 1.5px; background: #6c3483; margin: 4px 0 2px; width: 50%; }
+  .thumb-gradient .th-row { height: 1.5px; background: #ddd; margin: 2px 0; border-radius: 0.5px; }
+
+  /* ===== LABEL BADGE ===== */
+  .badge {
+    font-size: 9px;
+    padding: 1px 5px;
+    border-radius: 4px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    margin-left: 6px;
+  }
+
+  .badge-new { background: #fef3c7; color: #92400e; }
+  .badge-pop { background: #dcfce7; color: #14532d; }
+
+  /* Utility */
+  .mt8 { margin-top: 8px; }
+  .label-sm { font-size: 11px; color: var(--text2); margin-bottom: 6px; display: block; }
+
+  .section-label {
+    font-size: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text3);
+    margin: 14px 0 6px;
+  }
+
+  select option { font-family: 'DM Sans', sans-serif; }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="sidebar-header">
+      <div class="logo">Resume<span>Forge</span></div>
+      <div class="logo-sub">Pro Editor</div>
+      <div class="sidebar-tabs">
+        <button class="stab active" onclick="switchTab('content')">Content</button>
+        <button class="stab" onclick="switchTab('design')">Design</button>
+        <button class="stab" onclick="switchTab('ats')">ATS</button>
+      </div>
+    </div>
+
+    <div class="sidebar-content">
+      <!-- CONTENT TAB -->
+      <div class="tab-panel active" id="tab-content">
+
+        <!-- Personal Info -->
+        <div class="section open">
+          <div class="section-header" onclick="toggleSection(this)">
+            <div class="section-title">
+              <div class="section-icon">👤</div>
+              Personal Info
+            </div>
+            <span class="chevron">▼</span>
+          </div>
+          <div class="section-body">
+            <div class="field">
+              <label>Full Name *</label>
+              <input type="text" id="f-name" placeholder="Alexandra Johnson" oninput="render()">
+            </div>
+            <div class="field">
+              <label>Job Title</label>
+              <input type="text" id="f-title" placeholder="Senior Product Manager" oninput="render()">
+            </div>
+            <div class="row">
+              <div class="field">
+                <label>Email</label>
+                <input type="email" id="f-email" placeholder="alex@email.com" oninput="render()">
+              </div>
+              <div class="field">
+                <label>Phone</label>
+                <input type="tel" id="f-phone" placeholder="+1 (555) 000-0000" oninput="render()">
+              </div>
+            </div>
+            <div class="row">
+              <div class="field">
+                <label>Location</label>
+                <input type="text" id="f-location" placeholder="New York, NY" oninput="render()">
+              </div>
+              <div class="field">
+                <label>Website / LinkedIn</label>
+                <input type="text" id="f-website" placeholder="linkedin.com/in/alex" oninput="render()">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Summary -->
+        <div class="section">
+          <div class="section-header" onclick="toggleSection(this)">
+            <div class="section-title">
+              <div class="section-icon">📝</div>
+              Professional Summary
+            </div>
+            <span class="chevron">▼</span>
+          </div>
+          <div class="section-body">
+            <div class="field">
+              <textarea id="f-summary" placeholder="Results-driven professional with 8+ years of experience in product management, leading cross-functional teams and delivering impactful digital products that serve millions of users..." oninput="render()"></textarea>
+            </div>
+          </div>
+        </div>
+
+        <!-- Experience -->
+        <div class="section open">
+          <div class="section-header" onclick="toggleSection(this)">
+            <div class="section-title">
+              <div class="section-icon">💼</div>
+              Work Experience
+            </div>
+            <span class="chevron">▼</span>
+          </div>
+          <div class="section-body">
+            <div id="exp-list"></div>
+            <button class="btn-add" onclick="addExp()">+ Add Experience</button>
+          </div>
+        </div>
+
+        <!-- Education -->
+        <div class="section">
+          <div class="section-header" onclick="toggleSection(this)">
+            <div class="section-title">
+              <div class="section-icon">🎓</div>
+              Education
+            </div>
+            <span class="chevron">▼</span>
+          </div>
+          <div class="section-body">
+            <div id="edu-list"></div>
+            <button class="btn-add" onclick="addEdu()">+ Add Education</button>
+          </div>
+        </div>
+
+        <!-- Skills -->
+        <div class="section">
+          <div class="section-header" onclick="toggleSection(this)">
+            <div class="section-title">
+              <div class="section-icon">⚡</div>
+              Skills
+            </div>
+            <span class="chevron">▼</span>
+          </div>
+          <div class="section-body">
+            <div class="field">
+              <label>Skills (comma separated)</label>
+              <textarea id="f-skills" placeholder="Product Strategy, Agile/Scrum, Data Analysis, Python, SQL, Stakeholder Management, UX Research..." oninput="render()" style="min-height:60px;"></textarea>
+            </div>
+          </div>
+        </div>
+
+        <!-- Projects -->
+        <div class="section">
+          <div class="section-header" onclick="toggleSection(this)">
+            <div class="section-title">
+              <div class="section-icon">🚀</div>
+              Projects
+            </div>
+            <span class="chevron">▼</span>
+          </div>
+          <div class="section-body">
+            <div id="proj-list"></div>
+            <button class="btn-add" onclick="addProj()">+ Add Project</button>
+          </div>
+        </div>
+
+        <!-- Certifications -->
+        <div class="section">
+          <div class="section-header" onclick="toggleSection(this)">
+            <div class="section-title">
+              <div class="section-icon">🏆</div>
+              Certifications
+            </div>
+            <span class="chevron">▼</span>
+          </div>
+          <div class="section-body">
+            <div id="cert-list"></div>
+            <button class="btn-add" onclick="addCert()">+ Add Certification</button>
+          </div>
+        </div>
+
+        <!-- Languages -->
+        <div class="section">
+          <div class="section-header" onclick="toggleSection(this)">
+            <div class="section-title">
+              <div class="section-icon">🌐</div>
+              Languages
+            </div>
+            <span class="chevron">▼</span>
+          </div>
+          <div class="section-body">
+            <div class="field">
+              <label>Languages & Proficiency</label>
+              <textarea id="f-languages" placeholder="English (Native), Spanish (Professional), French (Conversational)" oninput="render()" style="min-height:50px;"></textarea>
+            </div>
+          </div>
+        </div>
+
+        <!-- Interests -->
+        <div class="section">
+          <div class="section-header" onclick="toggleSection(this)">
+            <div class="section-title">
+              <div class="section-icon">✨</div>
+              Interests / Hobbies
+            </div>
+            <span class="chevron">▼</span>
+          </div>
+          <div class="section-body">
+            <div class="field">
+              <textarea id="f-interests" placeholder="Open source contributing, Technical blogging, Marathon running, Photography" oninput="render()" style="min-height:50px;"></textarea>
+            </div>
+          </div>
+        </div>
+
+      </div><!-- /tab-content -->
+
+      <!-- DESIGN TAB -->
+      <div class="tab-panel" id="tab-design">
+
+        <!-- Templates -->
+        <div class="section open">
+          <div class="section-header" onclick="toggleSection(this)">
+            <div class="section-title">
+              <div class="section-icon">🎨</div>
+              Templates
+            </div>
+            <span class="chevron">▼</span>
+          </div>
+          <div class="section-body">
+            <div class="template-grid" id="template-grid"></div>
+          </div>
+        </div>
+
+        <!-- Color Theme -->
+        <div class="section open">
+          <div class="section-header" onclick="toggleSection(this)">
+            <div class="section-title">
+              <div class="section-icon">🎨</div>
+              Color Theme
+            </div>
+            <span class="chevron">▼</span>
+          </div>
+          <div class="section-body">
+            <div class="section-label">Preset Colors</div>
+            <div class="color-row" id="color-presets"></div>
+            <div class="field mt8">
+              <label>Custom Color</label>
+              <input type="color" id="custom-color" value="#1a1a2e" oninput="setCustomColor(this.value)" style="width:100%;height:36px;padding:2px;border-radius:8px;border:1px solid #e0ddd8;cursor:pointer;">
+            </div>
+          </div>
+        </div>
+
+        <!-- Font -->
+        <div class="section">
+          <div class="section-header" onclick="toggleSection(this)">
+            <div class="section-title">
+              <div class="section-icon">✍️</div>
+              Typography
+            </div>
+            <span class="chevron">▼</span>
+          </div>
+          <div class="section-body">
+            <div class="section-label">Font Family</div>
+            <div id="font-list"></div>
+            <div class="section-label" style="margin-top:12px;">Font Size</div>
+            <div class="slider-row">
+              <span style="font-size:10px;color:var(--text3);">A</span>
+              <input type="range" id="font-size" min="9" max="14" value="11" step="0.5" oninput="updateFontSize(this.value)">
+              <span style="font-size:14px;color:var(--text3);">A</span>
+              <span class="slider-val" id="font-size-val">11px</span>
+            </div>
+            <div class="section-label" style="margin-top:10px;">Line Spacing</div>
+            <div class="slider-row">
+              <span style="font-size:10px;color:var(--text3);">≡</span>
+              <input type="range" id="line-spacing" min="1.2" max="1.9" value="1.6" step="0.05" oninput="updateLineSpacing(this.value)">
+              <span style="font-size:14px;color:var(--text3);">≡</span>
+              <span class="slider-val" id="line-spacing-val">1.6</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Layout Options -->
+        <div class="section">
+          <div class="section-header" onclick="toggleSection(this)">
+            <div class="section-title">
+              <div class="section-icon">📐</div>
+              Layout & Spacing
+            </div>
+            <span class="chevron">▼</span>
+          </div>
+          <div class="section-body">
+            <div class="field">
+              <label>Page Margins</label>
+              <select id="page-margin" onchange="render()">
+                <option value="40px">Compact (tight)</option>
+                <option value="56px" selected>Normal</option>
+                <option value="72px">Spacious</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Section Spacing</label>
+              <select id="section-spacing" onchange="render()">
+                <option value="12px">Compact</option>
+                <option value="18px" selected>Normal</option>
+                <option value="24px">Spacious</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+      </div><!-- /tab-design -->
+
+      <!-- ATS TAB -->
+      <div class="tab-panel" id="tab-ats">
+        <div class="ats-card">
+          <div class="ats-header">
+            <span class="ats-title">ATS Score</span>
+            <span class="ats-score" id="ats-score">0%</span>
+          </div>
+          <div class="progress-bar">
+            <div class="progress-fill" id="ats-bar" style="width:0%"></div>
+          </div>
+          <div id="ats-checks"></div>
+        </div>
+        <div class="section open">
+          <div class="section-header" onclick="toggleSection(this)">
+            <div class="section-title">
+              <div class="section-icon">📊</div>
+              ATS Tips
+            </div>
+            <span class="chevron">▼</span>
+          </div>
+          <div class="section-body">
+            <p style="font-size:12px;color:var(--text2);line-height:1.7;">
+              <strong>Applicant Tracking Systems (ATS)</strong> scan resumes for keywords, formatting, and completeness. Follow these guidelines:
+            </p>
+            <ul style="font-size:12px;color:var(--text2);line-height:1.8;margin:8px 0 0 16px;">
+              <li>Use standard section headings</li>
+              <li>Include exact keywords from job descriptions</li>
+              <li>Spell out acronyms at first use</li>
+              <li>Avoid tables, graphics, and text boxes in the final PDF</li>
+              <li>Use common date formats (Jan 2020 – Mar 2023)</li>
+              <li>Include measurable achievements with numbers</li>
+              <li>Keep file name professional (FirstLast_Resume.pdf)</li>
+            </ul>
+          </div>
+        </div>
+      </div><!-- /tab-ats -->
+
+    </div><!-- /sidebar-content -->
+  </div><!-- /sidebar -->
+
+  <!-- PREVIEW -->
+  <div class="preview-area">
+    <div class="preview-toolbar">
+      <span class="preview-label">Live Preview</span>
+      <div class="toolbar-actions">
+        <button class="btn btn-ghost" onclick="loadSample()">Load Sample</button>
+        <button class="btn btn-ghost" onclick="clearAll()">Clear</button>
+        <button class="btn btn-primary" onclick="downloadPDF()">⬇ Download PDF</button>
+      </div>
+    </div>
+    <div class="preview-scroll">
+      <div id="resume-paper"></div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ===== STATE =====
+let state = {
+  template: 'classic',
+  color: '#1a1a2e',
+  font: "'Source Serif 4', serif",
+  fontSize: 11,
+  lineSpacing: 1.6,
+  name: '', title: '', email: '', phone: '', location: '', website: '',
+  summary: '',
+  exp: [],
+  edu: [],
+  skills: '',
+  proj: [],
+  cert: [],
+  languages: '',
+  interests: ''
+};
+
+// ===== TEMPLATES =====
+const templates = [
+  { id: 'classic', name: 'Classic', desc: 'Traditional & elegant', thumb: 'classic', badge: '' },
+  { id: 'modern', name: 'Modern', desc: 'Two-column sleek', thumb: 'modern', badge: 'pop' },
+  { id: 'executive', name: 'Executive', desc: 'Premium serif style', thumb: 'executive', badge: '' },
+  { id: 'minimal', name: 'Minimal', desc: 'Clean & distilled', thumb: 'minimal', badge: '' },
+  { id: 'creative', name: 'Creative', desc: 'Bold & dynamic', thumb: 'creative', badge: 'new' },
+  { id: 'compact', name: 'Compact', desc: 'Side-panel layout', thumb: 'compact', badge: '' },
+  { id: 'academic', name: 'Academic', desc: 'Timeline format', thumb: 'academic', badge: '' },
+  { id: 'gradient', name: 'Gradient', desc: 'Vibrant sidebar', thumb: 'gradient', badge: 'new' }
+];
+
+// ===== COLORS =====
+const colorPresets = [
+  { val: '#1a1a2e', label: 'Navy' },
+  { val: '#2c3e6e', label: 'Royal Blue' },
+  { val: '#185F73', label: 'Teal' },
+  { val: '#2d6a4f', label: 'Forest' },
+  { val: '#6c3483', label: 'Purple' },
+  { val: '#7b3f00', label: 'Bronze' },
+  { val: '#8b6914', label: 'Gold' },
+  { val: '#922B21', label: 'Crimson' },
+  { val: '#1B4F72', label: 'Sapphire' },
+  { val: '#117A65', label: 'Emerald' },
+  { val: '#4a4e69', label: 'Slate' },
+  { val: '#333333', label: 'Charcoal' }
+];
+
+// ===== FONTS =====
+const fonts = [
+  { val: "'Source Serif 4', serif", label: 'Source Serif 4', sample: 'Classic & readable', cat: 'Serif' },
+  { val: "'Cormorant Garamond', serif", label: 'Cormorant Garamond', sample: 'Elegant & traditional', cat: 'Serif' },
+  { val: "'Merriweather', serif", label: 'Merriweather', sample: 'Authoritative & clear', cat: 'Serif' },
+  { val: "'Playfair Display', serif", label: 'Playfair Display', sample: 'Stylish & literary', cat: 'Serif' },
+  { val: "'DM Sans', sans-serif", label: 'DM Sans', sample: 'Modern & clean', cat: 'Sans' },
+  { val: "'Montserrat', sans-serif", label: 'Montserrat', sample: 'Contemporary & bold', cat: 'Sans' },
+  { val: "'Raleway', sans-serif", label: 'Raleway', sample: 'Creative & geometric', cat: 'Sans' },
+  { val: "'Lato', sans-serif", label: 'Lato', sample: 'Professional & neutral', cat: 'Sans' },
+  { val: "'Nunito', sans-serif", label: 'Nunito', sample: 'Friendly & modern', cat: 'Sans' },
+  { val: "'Josefin Sans', sans-serif", label: 'Josefin Sans', sample: 'Minimal & distinctive', cat: 'Sans' }
+];
+
+// ===== COLOR LIGHT MAP =====
+function colorLight(hex) {
+  const map = {
+    '#1a1a2e': '#e8eaf6', '#2c3e6e': '#e8edf6', '#185F73': '#e0f4f7', '#2d6a4f': '#e8f5ee',
+    '#6c3483': '#f0e6f6', '#7b3f00': '#f5e8d8', '#8b6914': '#f5f0e0', '#922B21': '#fde8e6',
+    '#1B4F72': '#e0eef7', '#117A65': '#e0f5f0', '#4a4e69': '#eaeaf0', '#333333': '#eeeeee'
+  };
+  return map[hex] || '#e8eaf6';
+}
+
+// ===== INIT =====
+function init() {
+  renderTemplateGrid();
+  renderColorPresets();
+  renderFontList();
+  addExp(); addEdu();
+  loadFromLocalStorage();
+  render();
+  updateATS();
+}
+
+function renderTemplateGrid() {
+  const grid = document.getElementById('template-grid');
+  grid.innerHTML = templates.map(t => `
+    <div class="tpl-card ${state.template === t.id ? 'active' : ''}" onclick="setTemplate('${t.id}')">
+      <div class="tpl-thumb">
+        <div class="thumb-${t.thumb}" style="width:100%;height:100%;"></div>
+      </div>
+      <div class="tpl-name">${t.name}${t.badge ? `<span class="badge badge-${t.badge}">${t.badge === 'new' ? 'New' : 'Popular'}</span>` : ''}</div>
+      <div class="tpl-desc">${t.desc}</div>
+    </div>
+  `).join('');
+}
+
+function renderColorPresets() {
+  const row = document.getElementById('color-presets');
+  row.innerHTML = colorPresets.map(c => `
+    <div class="swatch ${state.color === c.val ? 'active' : ''}" 
+         style="background:${c.val};" 
+         title="${c.label}"
+         onclick="setColor('${c.val}')"></div>
+  `).join('');
+  document.getElementById('custom-color').value = state.color;
+}
+
+function renderFontList() {
+  const list = document.getElementById('font-list');
+  list.innerHTML = fonts.map(f => `
+    <div class="font-option ${state.font === f.val ? 'active' : ''}" onclick="setFont('${f.val.replace(/'/g,"\\'")}')">
+      <span style="font-family:${f.val};font-size:14px;">${f.label}</span>
+      <span class="font-label">${f.sample} · ${f.cat}</span>
+    </div>
+  `).join('');
+}
+
+// ===== CONTROLS =====
+function switchTab(id) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.stab').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  event.target.classList.add('active');
+}
+
+function toggleSection(el) {
+  el.parentElement.classList.toggle('open');
+}
+
+function setTemplate(id) {
+  state.template = id;
+  renderTemplateGrid();
+  render();
+}
+
+function setColor(val) {
+  state.color = val;
+  renderColorPresets();
+  render();
+}
+
+function setCustomColor(val) {
+  state.color = val;
+  document.querySelectorAll('.swatch').forEach(s => s.classList.remove('active'));
+  render();
+}
+
+function setFont(val) {
+  state.font = val;
+  renderFontList();
+  render();
+}
+
+function updateFontSize(val) {
+  state.fontSize = parseFloat(val);
+  document.getElementById('font-size-val').textContent = val + 'px';
+  render();
+}
+
+function updateLineSpacing(val) {
+  state.lineSpacing = parseFloat(val);
+  document.getElementById('line-spacing-val').textContent = parseFloat(val).toFixed(2);
+  render();
+}
+
+// ===== DYNAMIC LISTS =====
+function addExp() {
+  const id = Date.now();
+  state.exp.push({ id, company: '', position: '', start: '', end: '', desc: '' });
+  renderExpList();
+}
+
+function removeExp(id) {
+  state.exp = state.exp.filter(e => e.id !== id);
+  renderExpList(); render(); updateATS();
+}
+
+function renderExpList() {
+  const list = document.getElementById('exp-list');
+  list.innerHTML = state.exp.map((e, i) => `
+    <div class="repeat-item">
+      <div class="item-header">
+        <span class="item-title">${e.position || e.company || `Position ${i+1}`}</span>
+        <button class="btn-remove" onclick="removeExp(${e.id})">✕</button>
+      </div>
+      <div class="field"><label>Job Title / Position</label>
+        <input type="text" value="${e.position}" placeholder="Senior Engineer" oninput="state.exp[${i}].position=this.value;render();updateATS()"></div>
+      <div class="field"><label>Company</label>
+        <input type="text" value="${e.company}" placeholder="Acme Corporation" oninput="state.exp[${i}].company=this.value;render();updateATS()"></div>
+      <div class="row">
+        <div class="field"><label>Start Date</label>
+          <input type="text" value="${e.start}" placeholder="Jan 2020" oninput="state.exp[${i}].start=this.value;render()"></div>
+        <div class="field"><label>End Date</label>
+          <input type="text" value="${e.end}" placeholder="Present" oninput="state.exp[${i}].end=this.value;render()"></div>
+      </div>
+      <div class="field"><label>Description / Achievements</label>
+        <textarea placeholder="• Led development of core platform features serving 2M+ users&#10;• Reduced load time by 40% through optimization..." oninput="state.exp[${i}].desc=this.value;render();updateATS()">${e.desc}</textarea>
+      </div>
+    </div>
+  `).join('');
+}
+
+function addEdu() {
+  const id = Date.now();
+  state.edu.push({ id, school: '', degree: '', field: '', start: '', end: '', gpa: '' });
+  renderEduList();
+}
+
+function removeEdu(id) {
+  state.edu = state.edu.filter(e => e.id !== id);
+  renderEduList(); render(); updateATS();
+}
+
+function renderEduList() {
+  const list = document.getElementById('edu-list');
+  list.innerHTML = state.edu.map((e, i) => `
+    <div class="repeat-item">
+      <div class="item-header">
+        <span class="item-title">${e.school || `School ${i+1}`}</span>
+        <button class="btn-remove" onclick="removeEdu(${e.id})">✕</button>
+      </div>
+      <div class="field"><label>School / University</label>
+        <input type="text" value="${e.school}" placeholder="MIT" oninput="state.edu[${i}].school=this.value;render();updateATS()"></div>
+      <div class="row">
+        <div class="field"><label>Degree</label>
+          <input type="text" value="${e.degree}" placeholder="Bachelor of Science" oninput="state.edu[${i}].degree=this.value;render()"></div>
+        <div class="field"><label>Field of Study</label>
+          <input type="text" value="${e.field}" placeholder="Computer Science" oninput="state.edu[${i}].field=this.value;render()"></div>
+      </div>
+      <div class="row">
+        <div class="field"><label>Start</label>
+          <input type="text" value="${e.start}" placeholder="2016" oninput="state.edu[${i}].start=this.value;render()"></div>
+        <div class="field"><label>End</label>
+          <input type="text" value="${e.end}" placeholder="2020" oninput="state.edu[${i}].end=this.value;render()"></div>
+        <div class="field"><label>GPA (opt.)</label>
+          <input type="text" value="${e.gpa}" placeholder="3.8/4.0" oninput="state.edu[${i}].gpa=this.value;render()"></div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function addProj() {
+  const id = Date.now();
+  state.proj.push({ id, name: '', tech: '', url: '', desc: '' });
+  renderProjList();
+}
+
+function removeProj(id) {
+  state.proj = state.proj.filter(p => p.id !== id);
+  renderProjList(); render();
+}
+
+function renderProjList() {
+  const list = document.getElementById('proj-list');
+  list.innerHTML = state.proj.map((p, i) => `
+    <div class="repeat-item">
+      <div class="item-header">
+        <span class="item-title">${p.name || `Project ${i+1}`}</span>
+        <button class="btn-remove" onclick="removeProj(${p.id})">✕</button>
+      </div>
+      <div class="field"><label>Project Name</label>
+        <input type="text" value="${p.name}" placeholder="E-commerce Platform" oninput="state.proj[${i}].name=this.value;render()"></div>
+      <div class="row">
+        <div class="field"><label>Technologies</label>
+          <input type="text" value="${p.tech}" placeholder="React, Node.js, AWS" oninput="state.proj[${i}].tech=this.value;render()"></div>
+        <div class="field"><label>URL (opt.)</label>
+          <input type="text" value="${p.url}" placeholder="github.com/..." oninput="state.proj[${i}].url=this.value;render()"></div>
+      </div>
+      <div class="field"><label>Description</label>
+        <textarea placeholder="Describe the project impact and your role..." oninput="state.proj[${i}].desc=this.value;render()">${p.desc}</textarea>
+      </div>
+    </div>
+  `).join('');
+}
+
+function addCert() {
+  const id = Date.now();
+  state.cert.push({ id, name: '', issuer: '', date: '' });
+  renderCertList();
+}
+
+function removeCert(id) {
+  state.cert = state.cert.filter(c => c.id !== id);
+  renderCertList(); render();
+}
+
+function renderCertList() {
+  const list = document.getElementById('cert-list');
+  list.innerHTML = state.cert.map((c, i) => `
+    <div class="repeat-item">
+      <div class="item-header">
+        <span class="item-title">${c.name || `Certification ${i+1}`}</span>
+        <button class="btn-remove" onclick="removeCert(${c.id})">✕</button>
+      </div>
+      <div class="field"><label>Certification Name</label>
+        <input type="text" value="${c.name}" placeholder="AWS Solutions Architect" oninput="state.cert[${i}].name=this.value;render()"></div>
+      <div class="row">
+        <div class="field"><label>Issuer</label>
+          <input type="text" value="${c.issuer}" placeholder="Amazon Web Services" oninput="state.cert[${i}].issuer=this.value;render()"></div>
+        <div class="field"><label>Date</label>
+          <input type="text" value="${c.date}" placeholder="Mar 2023" oninput="state.cert[${i}].date=this.value;render()"></div>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ===== DATA COLLECTION =====
+function getData() {
+  return {
+    name: document.getElementById('f-name').value,
+    title: document.getElementById('f-title').value,
+    email: document.getElementById('f-email').value,
+    phone: document.getElementById('f-phone').value,
+    location: document.getElementById('f-location').value,
+    website: document.getElementById('f-website').value,
+    summary: document.getElementById('f-summary').value,
+    skills: document.getElementById('f-skills').value,
+    languages: document.getElementById('f-languages').value,
+    interests: document.getElementById('f-interests').value,
+    exp: state.exp,
+    edu: state.edu,
+    proj: state.proj,
+    cert: state.cert
+  };
+}
+
+// ===== RENDER HELPERS =====
+function esc(s) {
+  if (!s) return '';
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+function fmtDesc(text) {
+  if (!text) return '';
+  const lines = text.split('\n').filter(l => l.trim());
+  if (!lines.length) return '';
+  const hasBullets = lines.some(l => l.trim().startsWith('•') || l.trim().startsWith('-') || l.trim().startsWith('*'));
+  if (hasBullets) {
+    return `<ul class="r-item-desc">${lines.map(l => `<li>${esc(l.replace(/^[•\-\*]\s*/,''))}</li>`).join('')}</ul>`;
+  }
+  return `<p class="r-item-desc">${esc(text)}</p>`;
+}
+
+function skillTags(text, cls) {
+  if (!text) return '';
+  return text.split(',').filter(s => s.trim()).map(s => `<span class="${cls}">${esc(s.trim())}</span>`).join('');
+}
+
+function initials(name) {
+  return name.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase() || 'R';
+}
+
+// ===== RENDER =====
+function render() {
+  const d = getData();
+  const colorLight_ = colorLight(state.color);
+  const cssVars = `
+    --resume-color: ${state.color};
+    --resume-color-light: ${colorLight_};
+    --resume-font: ${state.font};
+    --resume-size: ${state.fontSize}px;
+    --resume-line: ${state.lineSpacing};
+  `;
+
+  let html = '';
+
+  if (state.template === 'classic') html = renderClassic(d, cssVars);
+  else if (state.template === 'modern') html = renderModern(d, cssVars);
+  else if (state.template === 'executive') html = renderExecutive(d, cssVars);
+  else if (state.template === 'minimal') html = renderMinimal(d, cssVars);
+  else if (state.template === 'creative') html = renderCreative(d, cssVars);
+  else if (state.template === 'compact') html = renderCompact(d, cssVars);
+  else if (state.template === 'academic') html = renderAcademic(d, cssVars);
+  else if (state.template === 'gradient') html = renderGradient(d, cssVars);
+
+  document.getElementById('resume-paper').innerHTML = html;
+  updateATS();
+  saveToLocalStorage();
+}
+
+// ===== TEMPLATE RENDERERS =====
+function renderClassic(d, cssVars) {
+  const contact = [d.email, d.phone, d.location, d.website].filter(Boolean).map(esc).join(' &nbsp;|&nbsp; ');
+  return `<div class="tpl-classic" style="${cssVars}">
+    <div class="r-header">
+      <div class="r-name">${esc(d.name) || 'Your Name'}</div>
+      ${d.title ? `<div class="r-title">${esc(d.title)}</div>` : ''}
+      ${contact ? `<div class="r-contact">${contact}</div>` : ''}
+    </div>
+    ${d.summary ? `<div class="r-section-title">Professional Summary</div><p style="line-height:1.7;color:#444;">${esc(d.summary)}</p>` : ''}
+    ${d.exp.some(e=>e.company||e.position) ? `<div class="r-section-title">Work Experience</div>${d.exp.filter(e=>e.company||e.position).map(e=>`<div class="r-item"><div class="r-item-top"><div><div class="r-item-title">${esc(e.position)}</div><div class="r-item-sub">${esc(e.company)}</div></div><div class="r-item-date">${esc(e.start)}${e.end?' – '+esc(e.end):''}</div></div>${fmtDesc(e.desc)}</div>`).join('')}` : ''}
+    ${d.edu.some(e=>e.school) ? `<div class="r-section-title">Education</div>${d.edu.filter(e=>e.school).map(e=>`<div class="r-item"><div class="r-item-top"><div><div class="r-item-title">${esc(e.degree)}${e.field?' in '+esc(e.field):''}</div><div class="r-item-sub">${esc(e.school)}</div></div><div class="r-item-date">${esc(e.start)}${e.end?' – '+esc(e.end):''}${e.gpa?' | GPA: '+esc(e.gpa):''}</div></div></div>`).join('')}` : ''}
+    ${d.proj.some(p=>p.name) ? `<div class="r-section-title">Projects</div>${d.proj.filter(p=>p.name).map(p=>`<div class="r-item"><div class="r-item-top"><div><div class="r-item-title">${esc(p.name)}</div>${p.tech?`<div class="r-item-sub">${esc(p.tech)}</div>`:''}</div>${p.url?`<div class="r-item-date">${esc(p.url)}</div>`:''}</div>${fmtDesc(p.desc)}</div>`).join('')}` : ''}
+    ${d.cert.some(c=>c.name) ? `<div class="r-section-title">Certifications</div>${d.cert.filter(c=>c.name).map(c=>`<div class="r-item"><div class="r-item-top"><div class="r-item-title">${esc(c.name)}</div><div class="r-item-date">${esc(c.issuer)}${c.date?' · '+esc(c.date):''}</div></div></div>`).join('')}` : ''}
+    ${d.skills ? `<div class="r-section-title">Skills</div><div class="r-skills-grid">${skillTags(d.skills,'r-skill-tag')}</div>` : ''}
+    ${d.languages ? `<div class="r-section-title">Languages</div><p style="color:#444;">${esc(d.languages)}</p>` : ''}
+    ${d.interests ? `<div class="r-section-title">Interests</div><p style="color:#444;">${esc(d.interests)}</p>` : ''}
+  </div>`;
+}
+
+function renderModern(d, cssVars) {
+  const ini = initials(d.name || 'R');
+  return `<div class="tpl-modern" style="${cssVars}">
+    <div class="r-sidebar">
+      <div class="r-avatar">${ini}</div>
+      <div style="border-top:1px solid rgba(255,255,255,0.15);padding-top:14px;">
+        ${d.email?`<div class="r-contact-item">✉ ${esc(d.email)}</div>`:''}
+        ${d.phone?`<div class="r-contact-item">📞 ${esc(d.phone)}</div>`:''}
+        ${d.location?`<div class="r-contact-item">📍 ${esc(d.location)}</div>`:''}
+        ${d.website?`<div class="r-contact-item">🔗 ${esc(d.website)}</div>`:''}
+      </div>
+      ${d.skills?`<div class="r-sidebar-section"><div class="r-sidebar-title">Skills</div>${d.skills.split(',').filter(s=>s.trim()).map(s=>`<div style="color:rgba(255,255,255,0.85);font-size:0.9em;margin-bottom:4px;">${esc(s.trim())}</div>`).join('')}</div>`:''}
+      ${d.languages?`<div class="r-sidebar-section"><div class="r-sidebar-title">Languages</div><div style="color:rgba(255,255,255,0.8);font-size:0.9em;line-height:1.7;">${esc(d.languages)}</div></div>`:''}
+      ${d.cert.some(c=>c.name)?`<div class="r-sidebar-section"><div class="r-sidebar-title">Certifications</div>${d.cert.filter(c=>c.name).map(c=>`<div style="color:rgba(255,255,255,0.8);font-size:0.88em;margin-bottom:5px;">${esc(c.name)}${c.date?'<br><span style="opacity:0.6">'+esc(c.date)+'</span>':''}</div>`).join('')}</div>`:''}
+    </div>
+    <div class="r-main">
+      <div class="r-name">${esc(d.name)||'Your Name'}</div>
+      ${d.title?`<div class="r-title">${esc(d.title)}</div>`:''}
+      ${d.summary?`<div class="r-section-title">Summary</div><p style="color:#555;line-height:1.7;">${esc(d.summary)}</p>`:''}
+      ${d.exp.some(e=>e.company||e.position)?`<div class="r-section-title">Experience</div>${d.exp.filter(e=>e.company||e.position).map(e=>`<div class="r-item"><div class="r-item-top"><div><div class="r-item-title">${esc(e.position)}</div><div class="r-item-sub">${esc(e.company)}</div></div><div class="r-item-date">${esc(e.start)}${e.end?' – '+esc(e.end):''}</div></div>${fmtDesc(e.desc)}</div>`).join('')}`:''}
+      ${d.edu.some(e=>e.school)?`<div class="r-section-title">Education</div>${d.edu.filter(e=>e.school).map(e=>`<div class="r-item"><div class="r-item-top"><div><div class="r-item-title">${esc(e.degree)}${e.field?' in '+esc(e.field):''}</div><div class="r-item-sub">${esc(e.school)}</div></div><div class="r-item-date">${esc(e.start)}${e.end?' – '+esc(e.end):''}</div></div></div>`).join('')}`:''}
+      ${d.proj.some(p=>p.name)?`<div class="r-section-title">Projects</div>${d.proj.filter(p=>p.name).map(p=>`<div class="r-item"><div class="r-item-top"><div><div class="r-item-title">${esc(p.name)}</div>${p.tech?`<div class="r-item-sub">${esc(p.tech)}</div>`:''}</div></div>${fmtDesc(p.desc)}</div>`).join('')}`:''}
+    </div>
+  </div>`;
+}
+
+function renderExecutive(d, cssVars) {
+  const contact = [d.phone, d.email, d.location, d.website].filter(Boolean).map(esc).join('<br>');
+  return `<div class="tpl-executive" style="${cssVars}">
+    <div class="r-header"><div class="r-header-top">
+      <div><div class="r-name">${esc(d.name)||'Your Name'}</div>${d.title?`<div class="r-title">${esc(d.title)}</div>`:''}</div>
+      <div class="r-contact">${contact}</div>
+    </div></div>
+    ${d.summary?`<div class="r-section-title">Executive Profile</div><div class="r-divider"></div><p style="color:#444;line-height:1.8;">${esc(d.summary)}</p>`:''}
+    ${d.exp.some(e=>e.company||e.position)?`<div class="r-section-title">Career History</div><div class="r-divider"></div>${d.exp.filter(e=>e.company||e.position).map(e=>`<div class="r-item"><div class="r-item-top"><div><div class="r-item-title">${esc(e.position)}</div><div class="r-item-sub">${esc(e.company)}</div></div><div class="r-item-date">${esc(e.start)}${e.end?' – '+esc(e.end):''}</div></div>${fmtDesc(e.desc)}</div>`).join('')}`:''}
+    ${d.edu.some(e=>e.school)?`<div class="r-section-title">Education</div><div class="r-divider"></div>${d.edu.filter(e=>e.school).map(e=>`<div class="r-item"><div class="r-item-top"><div><div class="r-item-title">${esc(e.degree)}${e.field?' in '+esc(e.field):''}</div><div class="r-item-sub">${esc(e.school)}</div></div><div class="r-item-date">${esc(e.start)}${e.end?' – '+esc(e.end):''}</div></div></div>`).join('')}`:''}
+    ${d.skills?`<div class="r-section-title">Core Competencies</div><div class="r-divider"></div><div class="r-skills-grid">${skillTags(d.skills,'r-skill-tag')}</div>`:''}
+    ${d.cert.some(c=>c.name)?`<div class="r-section-title">Certifications</div><div class="r-divider"></div>${d.cert.filter(c=>c.name).map(c=>`<div class="r-item"><div class="r-item-top"><div class="r-item-title">${esc(c.name)}</div><div class="r-item-date">${esc(c.issuer)}${c.date?' · '+esc(c.date):''}</div></div></div>`).join('')}`:''}
+    ${d.languages?`<div class="r-section-title">Languages</div><div class="r-divider"></div><p style="color:#444;">${esc(d.languages)}</p>`:''}
+  </div>`;
+}
+
+function renderMinimal(d, cssVars) {
+  return `<div class="tpl-minimal" style="${cssVars}">
+    <div class="r-name">${(d.name||'Your Name').split(' ').map((w,i,a)=>i===a.length-1?`<strong>${esc(w)}</strong>`:esc(w)).join(' ')}</div>
+    ${d.title?`<div class="r-title">${esc(d.title)}</div>`:''}
+    <div class="r-contact">
+      ${d.email?`<span>${esc(d.email)}</span>`:''}
+      ${d.phone?`<span>${esc(d.phone)}</span>`:''}
+      ${d.location?`<span>${esc(d.location)}</span>`:''}
+      ${d.website?`<span>${esc(d.website)}</span>`:''}
+    </div>
+    <div class="r-divider"></div>
+    <div class="r-body">
+      <div class="r-left">
+        ${d.skills?`<div class="r-section-title">Skills</div>${d.skills.split(',').filter(s=>s.trim()).map(s=>`<span class="r-skill-tag">${esc(s.trim())}</span><br>`).join('')}`:''}
+        ${d.edu.some(e=>e.school)?`<div class="r-section-title" style="margin-top:20px;">Education</div>${d.edu.filter(e=>e.school).map(e=>`<div class="r-item"><div class="r-item-title">${esc(e.school)}</div><div class="r-item-sub">${esc(e.degree)}${e.field?' / '+esc(e.field):''}</div><div class="r-item-date">${esc(e.start)}${e.end?' – '+esc(e.end):''}</div></div>`).join('')}`:''}
+        ${d.languages?`<div class="r-section-title" style="margin-top:20px;">Languages</div><p style="font-size:0.9em;color:#666;">${esc(d.languages)}</p>`:''}
+        ${d.cert.some(c=>c.name)?`<div class="r-section-title" style="margin-top:20px;">Certifications</div>${d.cert.filter(c=>c.name).map(c=>`<div class="r-item"><div class="r-item-title" style="font-size:0.9em;">${esc(c.name)}</div><div class="r-item-date">${esc(c.issuer)}</div></div>`).join('')}`:''}
+      </div>
+      <div class="r-right">
+        ${d.summary?`<div class="r-section-title">Profile</div><p style="color:#555;line-height:1.7;margin-bottom:16px;">${esc(d.summary)}</p>`:''}
+        ${d.exp.some(e=>e.company||e.position)?`<div class="r-section-title">Experience</div>${d.exp.filter(e=>e.company||e.position).map(e=>`<div class="r-item"><div class="r-item-title">${esc(e.position)}</div><div class="r-item-sub">${esc(e.company)}</div><div class="r-item-date">${esc(e.start)}${e.end?' – '+esc(e.end):''}</div>${fmtDesc(e.desc)}</div>`).join('')}`:''}
+        ${d.proj.some(p=>p.name)?`<div class="r-section-title">Projects</div>${d.proj.filter(p=>p.name).map(p=>`<div class="r-item"><div class="r-item-title">${esc(p.name)}</div>${p.tech?`<div class="r-item-sub">${esc(p.tech)}</div>`:''}</div>`).join('')}`:''}
+      </div>
+    </div>
+  </div>`;
+}
+
+function renderCreative(d, cssVars) {
+  const contact = [d.email, d.phone, d.location, d.website].filter(Boolean).map(esc).join(' &nbsp;·&nbsp; ');
+  return `<div class="tpl-creative" style="${cssVars}">
+    <div class="r-top-bar">
+      <div class="r-name">${esc(d.name)||'Your Name'}</div>
+      ${d.title?`<div class="r-title">${esc(d.title)}</div>`:''}
+      ${contact?`<div class="r-contact-bar">${contact}</div>`:''}
+    </div>
+    <div class="r-body">
+      <div class="r-main">
+        ${d.summary?`<div class="r-section-title">About Me</div><p style="color:#555;line-height:1.7;margin-bottom:16px;">${esc(d.summary)}</p>`:''}
+        ${d.exp.some(e=>e.company||e.position)?`<div class="r-section-title">Experience</div>${d.exp.filter(e=>e.company||e.position).map(e=>`<div class="r-item"><div class="r-item-top"><div><div class="r-item-title">${esc(e.position)}</div><div class="r-item-sub">${esc(e.company)}</div></div><div class="r-item-date">${esc(e.start)}${e.end?' – '+esc(e.end):''}</div></div>${fmtDesc(e.desc)}</div>`).join('')}`:''}
+        ${d.edu.some(e=>e.school)?`<div class="r-section-title">Education</div>${d.edu.filter(e=>e.school).map(e=>`<div class="r-item"><div class="r-item-top"><div><div class="r-item-title">${esc(e.degree)}${e.field?' in '+esc(e.field):''}</div><div class="r-item-sub">${esc(e.school)}</div></div><div class="r-item-date">${esc(e.start)}${e.end?' – '+esc(e.end):''}</div></div></div>`).join('')}`:''}
+        ${d.proj.some(p=>p.name)?`<div class="r-section-title">Projects</div>${d.proj.filter(p=>p.name).map(p=>`<div class="r-item"><div class="r-item-top"><div class="r-item-title">${esc(p.name)}</div></div>${p.tech?`<div style="font-size:0.85em;color:#888;margin:2px 0;">${esc(p.tech)}</div>`:''}</div>${fmtDesc(p.desc)}</div>`).join('')}`:''}
+      </div>
+      <div class="r-aside">
+        ${d.skills?`<div class="r-aside-section"><div class="r-aside-title">Skills</div>${d.skills.split(',').filter(s=>s.trim()).map(s=>`<span class="r-skill-tag">${esc(s.trim())}</span>`).join('')}</div>`:''}
+        ${d.languages?`<div class="r-aside-section"><div class="r-aside-title">Languages</div><div style="font-size:0.9em;color:#555;line-height:1.8;">${esc(d.languages)}</div></div>`:''}
+        ${d.cert.some(c=>c.name)?`<div class="r-aside-section"><div class="r-aside-title">Certifications</div>${d.cert.filter(c=>c.name).map(c=>`<div style="font-size:0.88em;color:#555;margin-bottom:6px;">${esc(c.name)}${c.date?'<br><span style="color:#aaa;font-size:0.9em;">'+esc(c.date)+'</span>':''}</div>`).join('')}</div>`:''}
+        ${d.interests?`<div class="r-aside-section"><div class="r-aside-title">Interests</div><div style="font-size:0.9em;color:#555;line-height:1.7;">${esc(d.interests)}</div></div>`:''}
+      </div>
+    </div>
+  </div>`;
+}
+
+function renderCompact(d, cssVars) {
+  return `<div class="tpl-compact" style="${cssVars}">
+    <div class="r-left">
+      <div class="r-name">${esc(d.name)||'Your Name'}</div>
+      ${d.title?`<div class="r-title">${esc(d.title)}</div>`:''}
+      <div class="r-left-section">
+        <div class="r-left-title">Contact</div>
+        ${d.email?`<div class="r-contact-item">✉ ${esc(d.email)}</div>`:''}
+        ${d.phone?`<div class="r-contact-item">📞 ${esc(d.phone)}</div>`:''}
+        ${d.location?`<div class="r-contact-item">📍 ${esc(d.location)}</div>`:''}
+        ${d.website?`<div class="r-contact-item">🔗 ${esc(d.website)}</div>`:''}
+      </div>
+      ${d.skills?`<div class="r-left-section"><div class="r-left-title">Skills</div>${skillTags(d.skills,'r-skill-tag')}</div>`:''}
+      ${d.edu.some(e=>e.school)?`<div class="r-left-section"><div class="r-left-title">Education</div>${d.edu.filter(e=>e.school).map(e=>`<div style="margin-bottom:10px;"><div style="font-weight:700;font-size:0.9em;">${esc(e.school)}</div><div style="font-size:0.85em;color:#666;">${esc(e.degree)}${e.field?', '+esc(e.field):''}</div><div style="font-size:0.82em;color:#aaa;">${esc(e.start)}${e.end?' – '+esc(e.end):''}</div></div>`).join('')}</div>`:''}
+      ${d.languages?`<div class="r-left-section"><div class="r-left-title">Languages</div><div style="font-size:0.88em;color:#555;line-height:1.7;">${esc(d.languages)}</div></div>`:''}
+      ${d.cert.some(c=>c.name)?`<div class="r-left-section"><div class="r-left-title">Certifications</div>${d.cert.filter(c=>c.name).map(c=>`<div style="font-size:0.85em;color:#555;margin-bottom:5px;">${esc(c.name)}</div>`).join('')}</div>`:''}
+    </div>
+    <div class="r-right">
+      ${d.summary?`<div class="r-section-title">Profile</div><p style="color:#555;line-height:1.7;margin-bottom:8px;">${esc(d.summary)}</p>`:''}
+      ${d.exp.some(e=>e.company||e.position)?`<div class="r-section-title">Work Experience</div>${d.exp.filter(e=>e.company||e.position).map(e=>`<div class="r-item"><div class="r-item-top"><div><div class="r-item-title">${esc(e.position)}</div><div class="r-item-sub">${esc(e.company)}</div></div><div class="r-item-date">${esc(e.start)}${e.end?' – '+esc(e.end):''}</div></div>${fmtDesc(e.desc)}</div>`).join('')}`:''}
+      ${d.proj.some(p=>p.name)?`<div class="r-section-title">Projects</div>${d.proj.filter(p=>p.name).map(p=>`<div class="r-item"><div class="r-item-title">${esc(p.name)}</div>${p.tech?`<div class="r-item-sub">${esc(p.tech)}</div>`:''}</div>${fmtDesc(p.desc)}`).join('')}`:''}
+    </div>
+  </div>`;
+}
+
+function renderAcademic(d, cssVars) {
+  return `<div class="tpl-academic" style="${cssVars}">
+    <div class="r-header">
+      <div class="r-header-main">
+        <div class="r-name">${esc(d.name)||'Your Name'}</div>
+        ${d.title?`<div class="r-title">${esc(d.title)}</div>`:''}
+      </div>
+      <div class="r-contact">
+        ${d.email?`${esc(d.email)}<br>`:''}${d.phone?`${esc(d.phone)}<br>`:''}${d.location?`${esc(d.location)}<br>`:''}${d.website?esc(d.website):''}
+      </div>
+    </div>
+    ${d.summary?`<div class="r-section-title">Research Interests / Profile</div><p style="color:#444;line-height:1.8;">${esc(d.summary)}</p>`:''}
+    ${d.edu.some(e=>e.school)?`<div class="r-section-title">Education</div>${d.edu.filter(e=>e.school).map(e=>`<div class="r-item"><div class="r-item-year">${esc(e.end||e.start)}</div><div class="r-item-body"><div class="r-item-title">${esc(e.degree)}${e.field?', '+esc(e.field):''}</div><div class="r-item-sub">${esc(e.school)}</div>${e.gpa?`<div style="font-size:0.88em;color:#888;">GPA: ${esc(e.gpa)}</div>`:''}</div></div>`).join('')}`:''}
+    ${d.exp.some(e=>e.company||e.position)?`<div class="r-section-title">Professional Experience</div>${d.exp.filter(e=>e.company||e.position).map(e=>`<div class="r-item"><div class="r-item-year">${esc(e.start)}</div><div class="r-item-body"><div class="r-item-title">${esc(e.position)}</div><div class="r-item-sub">${esc(e.company)}</div>${fmtDesc(e.desc)}</div></div>`).join('')}`:''}
+    ${d.proj.some(p=>p.name)?`<div class="r-section-title">Research / Projects</div>${d.proj.filter(p=>p.name).map(p=>`<div class="r-item"><div class="r-item-year">—</div><div class="r-item-body"><div class="r-item-title">${esc(p.name)}</div>${p.tech?`<div class="r-item-sub">${esc(p.tech)}</div>`:''}</div>${fmtDesc(p.desc)}</div>`).join('')}`:''}
+    ${d.skills?`<div class="r-section-title">Technical Skills</div><p style="line-height:1.8;">${d.skills.split(',').filter(s=>s.trim()).map(s=>`<span class="r-skill-tag">${esc(s.trim())}</span>`).join('')}</p>`:''}
+    ${d.cert.some(c=>c.name)?`<div class="r-section-title">Honors & Certifications</div>${d.cert.filter(c=>c.name).map(c=>`<div class="r-item"><div class="r-item-year">${esc(c.date||'')}</div><div class="r-item-body"><div class="r-item-title">${esc(c.name)}</div><div class="r-item-sub">${esc(c.issuer)}</div></div></div>`).join('')}`:''}
+    ${d.languages?`<div class="r-section-title">Languages</div><p style="color:#444;">${esc(d.languages)}</p>`:''}
+  </div>`;
+}
+
+function renderGradient(d, cssVars) {
+  const ini = initials(d.name || 'R');
+  const skills = d.skills ? d.skills.split(',').filter(s=>s.trim()) : [];
+  return `<div class="tpl-gradient" style="${cssVars}">
+    <div class="r-sidebar">
+      <div class="r-initials">${ini}</div>
+      <div class="r-sidebar-name">${esc(d.name)||'Your Name'}</div>
+      ${d.title?`<div class="r-sidebar-title">${esc(d.title)}</div>`:''}
+      <div class="r-sidebar-section">
+        <div class="r-sidebar-heading">Contact</div>
+        ${d.email?`<div class="r-contact-item">✉ ${esc(d.email)}</div>`:''}
+        ${d.phone?`<div class="r-contact-item">📞 ${esc(d.phone)}</div>`:''}
+        ${d.location?`<div class="r-contact-item">📍 ${esc(d.location)}</div>`:''}
+        ${d.website?`<div class="r-contact-item">🔗 ${esc(d.website)}</div>`:''}
+      </div>
+      ${skills.length?`<div class="r-sidebar-section"><div class="r-sidebar-heading">Skills</div>${skills.slice(0,8).map(s=>`<div class="r-skill-item"><div class="r-skill-name">${esc(s.trim())}</div><div class="r-skill-bar"><div class="r-skill-fill" style="width:${Math.floor(Math.random()*30+65)}%"></div></div></div>`).join('')}</div>`:''}
+      ${d.languages?`<div class="r-sidebar-section"><div class="r-sidebar-heading">Languages</div><div style="font-size:0.88em;opacity:0.85;line-height:1.8;">${esc(d.languages)}</div></div>`:''}
+      ${d.cert.some(c=>c.name)?`<div class="r-sidebar-section"><div class="r-sidebar-heading">Certifications</div>${d.cert.filter(c=>c.name).map(c=>`<div style="font-size:0.85em;opacity:0.85;margin-bottom:5px;">${esc(c.name)}</div>`).join('')}</div>`:''}
+    </div>
+    <div class="r-main">
+      <div class="r-name">${esc(d.name)||'Your Name'}</div>
+      ${d.title?`<div class="r-title">${esc(d.title)}</div>`:''}
+      ${d.summary?`<div class="r-section-title">About</div><p style="color:#555;line-height:1.7;">${esc(d.summary)}</p>`:''}
+      ${d.exp.some(e=>e.company||e.position)?`<div class="r-section-title">Experience</div>${d.exp.filter(e=>e.company||e.position).map(e=>`<div class="r-item"><div class="r-item-top"><div><div class="r-item-title">${esc(e.position)}</div><div class="r-item-sub">${esc(e.company)}</div></div><div class="r-item-date">${esc(e.start)}${e.end?' – '+esc(e.end):''}</div></div>${fmtDesc(e.desc)}</div>`).join('')}`:''}
+      ${d.edu.some(e=>e.school)?`<div class="r-section-title">Education</div>${d.edu.filter(e=>e.school).map(e=>`<div class="r-item"><div class="r-item-top"><div><div class="r-item-title">${esc(e.degree)}${e.field?' in '+esc(e.field):''}</div><div class="r-item-sub">${esc(e.school)}</div></div><div class="r-item-date">${esc(e.start)}${e.end?' – '+esc(e.end):''}</div></div></div>`).join('')}`:''}
+      ${d.proj.some(p=>p.name)?`<div class="r-section-title">Projects</div>${d.proj.filter(p=>p.name).map(p=>`<div class="r-item"><div class="r-item-top"><div><div class="r-item-title">${esc(p.name)}</div>${p.tech?`<div class="r-item-sub">${esc(p.tech)}</div>`:''}</div></div>${fmtDesc(p.desc)}</div>`).join('')}`:''}
+      ${skills.length>8?`<div class="r-section-title">Additional Skills</div><div>${skillTags(skills.slice(8).join(','),'r-skill-tag')}</div>`:''}
+    </div>
+  </div>`;
+}
+
+// ===== ATS SCORING =====
+function updateATS() {
+  const d = getData();
+  const checks = [
+    { label: 'Full name provided', pass: d.name.length > 1 },
+    { label: 'Contact email included', pass: !!d.email },
+    { label: 'Phone number provided', pass: !!d.phone },
+    { label: 'Location specified', pass: !!d.location },
+    { label: 'Professional summary added', pass: d.summary.length > 50 },
+    { label: 'Work experience added', pass: d.exp.some(e => e.company || e.position) },
+    { label: 'Education section filled', pass: d.edu.some(e => e.school) },
+    { label: 'Skills section populated', pass: d.skills.length > 10 },
+    { label: 'Job title / headline set', pass: !!d.title },
+    { label: 'Quantifiable achievements', pass: /\d+/.test(d.exp.map(e=>e.desc).join(' ')) },
+    { label: 'Multiple work experiences', pass: d.exp.filter(e=>e.company||e.position).length >= 2 },
+    { label: 'LinkedIn / portfolio link', pass: !!d.website },
+    { label: 'Certifications listed', pass: d.cert.some(c=>c.name) },
+    { label: 'Experience descriptions filled', pass: d.exp.some(e=>e.desc.length>30) },
+    { label: 'Skills count (5+ recommended)', pass: d.skills.split(',').filter(s=>s.trim()).length >= 5 }
+  ];
+
+  const passed = checks.filter(c => c.pass).length;
+  const score = Math.round((passed / checks.length) * 100);
+
+  const scoreEl = document.getElementById('ats-score');
+  const barEl = document.getElementById('ats-bar');
+  const checksEl = document.getElementById('ats-checks');
+
+  if (scoreEl) {
+    scoreEl.textContent = score + '%';
+    scoreEl.style.color = score >= 80 ? '#22c55e' : score >= 50 ? '#f59e0b' : '#ef4444';
+    barEl.style.width = score + '%';
+    barEl.style.background = score >= 80 ? '#22c55e' : score >= 50 ? '#f59e0b' : '#ef4444';
+    checksEl.innerHTML = checks.map(c => `
+      <div class="ats-item">
+        <div class="ats-dot" style="background:${c.pass ? '#22c55e' : '#e5e7eb'}"></div>
+        <span style="color:${c.pass ? 'var(--text)' : 'var(--text3)'}">${c.label}</span>
+      </div>
+    `).join('');
+  }
+}
+
+// ===== PDF DOWNLOAD =====
+function downloadPDF() {
+  const paper = document.getElementById('resume-paper');
+  const name = document.getElementById('f-name').value || 'Resume';
+  const filename = name.replace(/\s+/g, '_') + '_Resume.pdf';
+  
+  showToast('Generating PDF...');
+  
+  const opt = {
+    margin: 0,
+    filename: filename,
+    image: { type: 'jpeg', quality: 0.98 },
+    html2canvas: { scale: 2, useCORS: true, logging: false, allowTaint: true },
+    jsPDF: { unit: 'px', format: [794, 1123], orientation: 'portrait' }
+  };
+
+  html2pdf().set(opt).from(paper).save().then(() => {
+    showToast('PDF downloaded!');
+  });
+}
+
+// ===== SAMPLE DATA =====
+function loadSample() {
+  document.getElementById('f-name').value = 'Alexandra Johnson';
+  document.getElementById('f-title').value = 'Senior Product Manager';
+  document.getElementById('f-email').value = 'alex.johnson@email.com';
+  document.getElementById('f-phone').value = '+1 (555) 234-5678';
+  document.getElementById('f-location').value = 'San Francisco, CA';
+  document.getElementById('f-website').value = 'linkedin.com/in/alexjohnson';
+  document.getElementById('f-summary').value = 'Results-driven Product Manager with 8+ years of experience leading cross-functional teams to deliver impactful digital products. Proven track record of increasing user engagement by 40% and driving $12M+ in revenue growth through data-driven product strategies. Expert at translating complex user needs into innovative solutions.';
+  document.getElementById('f-skills').value = 'Product Strategy, Agile/Scrum, Data Analysis, Python, SQL, A/B Testing, User Research, Roadmap Planning, Stakeholder Management, JIRA, Figma, Tableau';
+  document.getElementById('f-languages').value = 'English (Native), Spanish (Professional), French (Conversational)';
+  document.getElementById('f-interests').value = 'Open source contributing, Technical blogging, Marathon running, Photography';
+
+  state.exp = [
+    { id: 1, company: 'Stripe', position: 'Senior Product Manager', start: 'Mar 2021', end: 'Present', desc: '• Led development of checkout optimization features serving 2M+ merchants globally\n• Increased conversion rate by 18% through A/B testing and UX improvements\n• Managed roadmap for 3 product lines with $8M+ annual revenue impact\n• Collaborated with 4 engineering teams and 2 design teams across time zones' },
+    { id: 2, company: 'Airbnb', position: 'Product Manager', start: 'Jan 2019', end: 'Feb 2021', desc: '• Owned the host onboarding experience, reducing time-to-first-listing by 35%\n• Launched smart pricing feature adopted by 500K+ hosts in first quarter\n• Coordinated with legal, finance, and engineering on compliance initiatives' },
+    { id: 3, company: 'Google', position: 'Associate Product Manager', start: 'Jul 2016', end: 'Dec 2018', desc: '• Contributed to Google Maps local search features used by 1B+ users\n• Ran 20+ experiments improving POI recommendation accuracy by 22%' }
+  ];
+
+  state.edu = [
+    { id: 10, school: 'Stanford University', degree: 'Master of Science', field: 'Computer Science', start: '2014', end: '2016', gpa: '3.9/4.0' },
+    { id: 11, school: 'UC Berkeley', degree: 'Bachelor of Science', field: 'Electrical Engineering & CS', start: '2010', end: '2014', gpa: '3.7/4.0' }
+  ];
+
+  state.cert = [
+    { id: 20, name: 'AWS Certified Solutions Architect', issuer: 'Amazon Web Services', date: 'Jan 2023' },
+    { id: 21, name: 'Certified Scrum Product Owner (CSPO)', issuer: 'Scrum Alliance', date: 'Mar 2020' }
+  ];
+
+  state.proj = [
+    { id: 30, name: 'PayFlow — Fintech Dashboard', tech: 'React, Node.js, PostgreSQL, AWS', url: 'github.com/alexj/payflow', desc: 'Built open-source financial analytics dashboard processing $50M+ in transactions with real-time fraud detection.' }
+  ];
+
+  renderExpList(); renderEduList(); renderCertList(); renderProjList();
+  render(); updateATS();
+  showToast('Sample data loaded!');
+}
+
+function clearAll() {
+  ['f-name','f-title','f-email','f-phone','f-location','f-website','f-summary','f-skills','f-languages','f-interests'].forEach(id => { document.getElementById(id).value = ''; });
+  state.exp = []; state.edu = []; state.cert = []; state.proj = [];
+  addExp(); addEdu();
+  render(); updateATS();
+  showToast('Cleared!');
+}
+
+// ===== TOAST =====
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+// ===== LOCAL STORAGE =====
+function saveToLocalStorage() {
+  try {
+    const d = getData();
+    localStorage.setItem('rf_state', JSON.stringify({ ...d, template: state.template, color: state.color, font: state.font, fontSize: state.fontSize, lineSpacing: state.lineSpacing, expList: state.exp, eduList: state.edu, projList: state.proj, certList: state.cert }));
+  } catch(e) {}
+}
+
+function loadFromLocalStorage() {
+  try {
+    const saved = JSON.parse(localStorage.getItem('rf_state'));
+    if (!saved) return;
+    ['name','title','email','phone','location','website','summary','skills','languages','interests'].forEach(k => {
+      const el = document.getElementById('f-'+k);
+      if (el && saved[k]) el.value = saved[k];
+    });
+    if (saved.template) { state.template = saved.template; renderTemplateGrid(); }
+    if (saved.color) { state.color = saved.color; renderColorPresets(); }
+    if (saved.font) { state.font = saved.font; renderFontList(); }
+    if (saved.fontSize) { state.fontSize = saved.fontSize; document.getElementById('font-size').value = saved.fontSize; document.getElementById('font-size-val').textContent = saved.fontSize + 'px'; }
+    if (saved.lineSpacing) { state.lineSpacing = saved.lineSpacing; document.getElementById('line-spacing').value = saved.lineSpacing; document.getElementById('line-spacing-val').textContent = parseFloat(saved.lineSpacing).toFixed(2); }
+    if (saved.expList && saved.expList.length) { state.exp = saved.expList; renderExpList(); }
+    if (saved.eduList && saved.eduList.length) { state.edu = saved.eduList; renderEduList(); }
+    if (saved.projList && saved.projList.length) { state.proj = saved.projList; renderProjList(); }
+    if (saved.certList && saved.certList.length) { state.cert = saved.certList; renderCertList(); }
+  } catch(e) {}
+}
+
+// ===== BOOT =====
+init();
+</script>
+</body>
+</html>
